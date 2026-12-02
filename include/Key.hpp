@@ -13,7 +13,8 @@ enum DIRECTION
 };
 enum PLAYERBASE
 {
-    PlayerONE = 1,
+    NONE = 0,
+    PlayerONE,
     PlayerTWO,
     PlayerTHREE,
     PlayerFour
@@ -23,6 +24,7 @@ struct KEYPOS
 {
     DIRECTION dir = 0;
     int playerID = 0;
+    bool pressed false;
 };
 
 template <std::integral NumberOfPlayer, NumberOfPlayer Count>
@@ -33,7 +35,6 @@ class Key
 
 private:
     static constexpr NumberOfPlayer Count_ = Count;
-    KEYPOS positionAndID;
 
 public:
     Key() = default;
@@ -45,9 +46,10 @@ public:
         int ch = getch();
         if (ch != ERR)
         { // something went wrong
-            // to do
+            pos.pressed = false;
+            return pos //no move request
         }
-
+        pos.playerID = NONE;   //initial default. gets overridden if needed
         switch (ch)
         {
         case 'w':
@@ -96,6 +98,8 @@ public:
             }
         }
 
+        //extend the player base if needed
+        pos.pressed = true;
         //returning an update position and player id if needed
         return pos;
     }
