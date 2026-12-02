@@ -5,7 +5,7 @@
 
 enum DIRECTION
 {
-    NONE = 0,
+    NO = 0,
     UP,
     DOWN,
     LEFT,
@@ -22,9 +22,9 @@ enum PLAYERBASE
 
 struct KEYPOS
 {
-    DIRECTION dir = 0;
+    DIRECTION dir;
     int playerID = 0;
-    bool pressed false;
+    bool pressed = false;
 };
 
 template <std::integral NumberOfPlayer, NumberOfPlayer Count>
@@ -47,7 +47,7 @@ public:
         if (ch != ERR)
         { // something went wrong
             pos.pressed = false;
-            return pos //no move request
+            return pos; //no move request
         }
         pos.playerID = NONE;   //initial default. gets overridden if needed
         switch (ch)
