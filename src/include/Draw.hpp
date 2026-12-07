@@ -1,49 +1,59 @@
+#pragma once
 #include "Key.hpp"
-#include <vector>
+#include <deque>
 
 class Draw
 {
 
-    
-    private:
+private:
     static constexpr int W = 20;
     static constexpr int H = 20;
 
     int score = 0;
-    void draw_pos(int x, int y, const char* s)
+    void draw_pos(int x, int y, const char *s)
     {
-        mvaddstr(y+1, (x+1)*2, s);
+        mvaddstr(y + 1, (x + 1) * 2, s);
     }
 
     struct Fruit;
-    public:
+
+public:
     Draw() = default;
-        struct Point {int x, y;};
+    struct Point
+    {
+        int x, y;
+    };
 
-
-    void draw(const std::vector<Point> Snake, Point Fruit, int score)
+    void draw(const std::deque<Point> &snakeBody, Point fruit, int score)
     {
         erase();
-        for(auto x = -1; x <= W; x++ )
+        // draw walls
+        for (auto x = -1; x <= W; x++)
         {
-            draw_pos(x, -1, "##"); 
+            draw_pos(x, -1, "##");
             draw_pos(x, H, "##");
         }
-        for(auto y = 0; y < H; y++)
+        for (auto y = 0; y < H; y++)
         {
-            draw_pos(-1, y, "##"); 
-            draw_pos(W, y, "##");        }
+            draw_pos(-1, y, "##");
+            draw_pos(W, y, "##");
+        }
+        // draw snake
+        for (const auto &p : snakeBody)
+        {
+            draw_pos(p.x, p.y, "*");
+        }
+        draw_pos(snakeBody.front().x, snakeBody.front().y, "A");
 
-        for(const auto & p : Snake)
+        // draw fruit
+        // just to test - place fruit at 0/0 when it was eaten
+        if (!(fruit.x == 0 && fruit.y == 0))
         {
-            draw_pos(p.x,p.y, "*");
+            draw_pos(fruit.x, fruit.y, "f");
         }
 
-        draw_pos(Fruit.x, Fruit.y, "f");
-
-        draw_pos(Snake.front().x,Snake.front().y,"A");
-
-        mvprintw(H+2, 2, "Score: %d", score);
+        // draw score
+        mvprintw(H + 2, 2, "Score: %d", score);
 
         refresh();
     }
