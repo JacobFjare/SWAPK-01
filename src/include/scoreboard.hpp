@@ -44,7 +44,8 @@ class Scoreboard
         {
             for(int i = 0; i < Count; i++)
             {
-                print(row + i, "P", i + 1, "Score", score[i]);
+                print_out_scores(row+i, "P", i + 1, "Score, ", score[i]);
+               // print(row + i, "P", i + 1, "Score", score[i]);
             }
         }
 
