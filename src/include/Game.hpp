@@ -2,7 +2,12 @@
 #include "Snake.hpp"
 #include "Draw.hpp"
 #include "Key.hpp"
+#include "Fruit.hpp"
 #include <iostream>
+#include <boost/bind/bind.hpp>
+#include <algorithm>
+#include <functional> //for placeholder
+#include <random>
 
 enum GAMESTATE
 {
@@ -15,7 +20,7 @@ class Game
 public:
     // Key is hard coded for now, change later so that game works for different playerCounts
     // passing by reference?
-    Game(Snake &snake, Draw::Point fruit, Draw &draw, Key<int, 1> &key) : snake_(snake), fruit_(fruit), draw_(draw), key_(key), state_(GAMESTATE::RUNNING) {};
+    Game(Snake &snake, struct Fruit *fruit, Draw &draw, Key<int, 1> &key) : snake_(snake), fruit_(fruit), draw_(draw), key_(key), state_(GAMESTATE::RUNNING) {};
 
     // Copy constructor
     // Assignment operator
@@ -29,20 +34,20 @@ public:
     {
         while (!(state_ == GAMESTATE::ENDED))
         {
+            // check if fruit needs to be replaced
+            static bool ate_fruit = false;
+            if (ate_fruit)
+            {
+                set_fruit_position();
+            };
+
             // poll new keys
             struct KEYPOS m;
             m = key_.KeySTM();
 
             // move snake
             DIRECTION next_dir = m.pressed ? m.dir : DIRECTION::NO;
-            snake_.move(next_dir, fruit_);
-
-            // remove fruit if eaten
-            if (check_fruit_collision(snake_.get_snake_head()))
-            {
-                fruit_.x = 0;
-                fruit_.y = 0;
-            }
+            ate_fruit = snake_.move(next_dir, fruit_);
 
             // redraw map
             draw_.draw(snake_.get_snake_body(), fruit_, 0);
@@ -72,19 +77,51 @@ public:
         return wall_collision;
     }
 
-    bool check_fruit_collision(const Draw::Point &pos_snake_head)
+    void set_fruit_position()
     {
-        bool fruit_collision = false;
-        if (pos_snake_head.x == fruit_.x && pos_snake_head.y == fruit_.y)
+        Draw::Point fruit_pos = find_fruit_position();
+        fruit_->pos_x = fruit_pos.x;
+        fruit_->pos_y = fruit_pos.y;
+    }
+
+    static bool occupies_same_position(Draw::Point p1, Draw::Point p2)
+    {
+        return p1.x == p2.x && p1.y == p2.y;
+    }
+
+    // simplify
+    Draw::Point find_fruit_position()
+    {
+        const auto &snake_positions = snake_.get_snake_body();
+        Draw::Point fruit_point;
+        bool found_pos = false;
+        while (!found_pos)
         {
-            fruit_collision = true;
+            fruit_point.x = generate_random_number();
+            fruit_point.y = generate_random_number();
+            auto myf = std::bind(occupies_same_position, fruit_point, std::placeholders::_1); // not really necessary here
+            int occupied = count_if(snake_positions.begin(), snake_positions.end(), myf);
+            if (occupied == 0)
+            {
+                found_pos = true;
+            }
         }
-        return fruit_collision;
+        return fruit_point;
+    }
+
+    // not really random right now
+    int generate_random_number()
+    {
+        int min = 1;
+        int max = 19;
+        int range = max - min + 1;
+        int num = rand() % range + min;
+        return num;
     }
 
 private:
     Snake &snake_;
-    Draw::Point fruit_;
+    struct Fruit *fruit_;
     Draw &draw_;
     Key<int, 1> &key_; // hard coded for now, change later
     GAMESTATE state_;

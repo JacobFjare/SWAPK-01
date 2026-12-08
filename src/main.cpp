@@ -2,6 +2,7 @@
 #include "include/Draw.hpp"
 #include "include/Game.hpp"
 #include "include/Snake.hpp"
+#include "include/Fruit.hpp"
 
 int main()
 {
@@ -24,10 +25,13 @@ int main()
     Snake snake(snakeBody);
 
     // Init fruit
-    Draw::Point fruit{10, 8};
+    // Draw::Point fruit_point{10, 8};
+    struct Fruit fruit;
+    fruit.pos_x = 10;
+    fruit.pos_y = 10;
 
     // Init and start the game
-    Game game(snake, fruit, drawer, key);
+    Game game(snake, &fruit, drawer, key);
     game.init_map();
     game.run();
 };

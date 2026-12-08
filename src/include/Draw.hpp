@@ -1,5 +1,6 @@
 #pragma once
 #include "Key.hpp"
+#include "Fruit.hpp"
 #include <deque>
 
 class Draw
@@ -15,8 +16,6 @@ private:
         mvaddstr(y + 1, (x + 1) * 2, s);
     }
 
-    struct Fruit;
-
 public:
     Draw() = default;
     struct Point
@@ -24,7 +23,7 @@ public:
         int x, y;
     };
 
-    void draw(const std::deque<Point> &snake_body, Point fruit, int score)
+    void draw(const std::deque<Point> &snake_body, struct Fruit *fruit, int score)
     {
         erase();
         // draw walls
@@ -44,14 +43,14 @@ public:
             draw_pos(p.x, p.y, "*");
         }
         draw_pos(snake_body.front().x, snake_body.front().y, "A");
-
         // draw fruit
         // just to test - place fruit at 0/0 when it was eaten
-        if (!(fruit.x == 0 && fruit.y == 0))
+        if (!(fruit->pos_x == 0 && fruit->pos_y == 0))
         {
-            draw_pos(fruit.x, fruit.y, "f");
+            int x = fruit->pos_x;
+            int y = fruit->pos_y;
+            draw_pos(x, y, "f");
         }
-
         // draw score
         mvprintw(H + 2, 2, "Score: %d", score);
 

@@ -1,5 +1,6 @@
 #pragma once
 #include "Draw.hpp"
+#include "Fruit.hpp"
 #include <deque>
 
 class Snake
@@ -58,26 +59,36 @@ public:
         return next_position;
     }
 
-    bool check_food_hit(Draw::Point next_head_position, Draw::Point fruit)
+    bool check_food_hit(Draw::Point next_head_position, struct Fruit *fruit)
     {
-        if (next_head_position.x == fruit.x && next_head_position.y == fruit.y)
+        if (next_head_position.x == fruit->pos_x && next_head_position.y == fruit->pos_y)
         {
             return true;
         }
         return false;
     }
 
-    void move(const DIRECTION &dir, Draw::Point fruit)
+    void handle_fruit(bool hit_fruit, struct Fruit *fruit)
+    {
+        if (!hit_fruit)
+        {
+            snake_body_.pop_back(); // snake grows if it hit fruit
+        }
+        else
+        {
+            (*fruit)(); // functor call - but there is probably a better solution
+        }
+    }
+
+    bool move(const DIRECTION &dir, struct Fruit *fruit)
     {
         DIRECTION next_dir = determine_next_dir(dir);
         Draw::Point next_head_position = determine_next_point(snake_body_.front(), next_dir);
-        bool hit_food = check_food_hit(next_head_position, fruit);
         snake_body_.push_front(next_head_position);
-        if (!hit_food)
-        {
-            snake_body_.pop_back(); // snake grows if it hit food
-        }
+        bool hit_fruit = check_food_hit(next_head_position, fruit);
+        handle_fruit(hit_fruit, fruit);
         last_direction_ = next_dir;
+        return hit_fruit;
     }
 
     const std::deque<Draw::Point> &get_snake_body() const
