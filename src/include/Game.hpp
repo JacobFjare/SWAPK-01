@@ -15,42 +15,42 @@ class Game
 public:
     // Key is hard coded for now, change later so that game works for different playerCounts
     // passing by reference?
-    Game(Snake &snake, Draw::Point fruit, Draw &draw, Key<int, 1> &key) : _snake(snake), _fruit(fruit), _draw(draw), _key(key), _state(GAMESTATE::RUNNING) {};
+    Game(Snake &snake, Draw::Point fruit, Draw &draw, Key<int, 1> &key) : snake_(snake), fruit_(fruit), draw_(draw), key_(key), state_(GAMESTATE::RUNNING) {};
 
     // Copy constructor
     // Assignment operator
 
     void init_map()
     {
-        _draw.draw(_snake.get_snake_body(), _fruit, 0);
+        draw_.draw(snake_.get_snake_body(), fruit_, 0);
     }
 
     void run()
     {
-        while (!(_state == GAMESTATE::ENDED))
+        while (!(state_ == GAMESTATE::ENDED))
         {
             // poll new keys
             struct KEYPOS m;
-            m = _key.KeySTM();
+            m = key_.KeySTM();
 
             // move snake
             DIRECTION next_dir = m.pressed ? m.dir : DIRECTION::NO;
-            _snake.move(next_dir, _fruit);
+            snake_.move(next_dir, fruit_);
 
             // remove fruit if eaten
-            if (check_fruit_collision(_snake.get_snake_head()))
+            if (check_fruit_collision(snake_.get_snake_head()))
             {
-                _fruit.x = 0;
-                _fruit.y = 0;
+                fruit_.x = 0;
+                fruit_.y = 0;
             }
 
             // redraw map
-            _draw.draw(_snake.get_snake_body(), _fruit, 0);
+            draw_.draw(snake_.get_snake_body(), fruit_, 0);
 
             // check game state/ wall collision
-            if (check_wall_collision(_snake.get_snake_head()))
+            if (check_wall_collision(snake_.get_snake_head()))
             {
-                _state = GAMESTATE::ENDED;
+                state_ = GAMESTATE::ENDED;
                 delay_output(1000); // so you have the chance to see that you hit the wall
                 endwin();
             }
@@ -75,7 +75,7 @@ public:
     bool check_fruit_collision(const Draw::Point &pos_snake_head)
     {
         bool fruit_collision = false;
-        if (pos_snake_head.x == _fruit.x && pos_snake_head.y == _fruit.y)
+        if (pos_snake_head.x == fruit_.x && pos_snake_head.y == fruit_.y)
         {
             fruit_collision = true;
         }
@@ -83,9 +83,9 @@ public:
     }
 
 private:
-    Snake &_snake;
-    Draw::Point _fruit;
-    Draw &_draw;
-    Key<int, 1> &_key; // hard coded for now, change later
-    GAMESTATE _state;
+    Snake &snake_;
+    Draw::Point fruit_;
+    Draw &draw_;
+    Key<int, 1> &key_; // hard coded for now, change later
+    GAMESTATE state_;
 };

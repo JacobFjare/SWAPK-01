@@ -24,7 +24,7 @@ public:
         int x, y;
     };
 
-    void draw(const std::deque<Point> &snakeBody, Point fruit, int score)
+    void draw(const std::deque<Point> &snake_body, Point fruit, int score)
     {
         erase();
         // draw walls
@@ -39,11 +39,11 @@ public:
             draw_pos(W, y, "##");
         }
         // draw snake
-        for (const auto &p : snakeBody)
+        for (const auto &p : snake_body)
         {
             draw_pos(p.x, p.y, "*");
         }
-        draw_pos(snakeBody.front().x, snakeBody.front().y, "A");
+        draw_pos(snake_body.front().x, snake_body.front().y, "A");
 
         // draw fruit
         // just to test - place fruit at 0/0 when it was eaten
