@@ -43,13 +43,13 @@ public:
     {
         KEYPOS pos;
         nodelay(stdscr, TRUE); // non blocking
-        int ch = getch();
-        if (ch != ERR)
+        int ch = getch();      // returns an integer corresponding to the key pressed
+        if (ch == ERR)
         { // something went wrong
             pos.pressed = false;
-            return pos; //no move request
+            return pos; // no move request
         }
-        pos.playerID = NONE;   //initial default. gets overridden if needed
+        pos.playerID = NONE; // initial default. gets overridden if needed
         switch (ch)
         {
         case 'w':
@@ -98,9 +98,9 @@ public:
             }
         }
 
-        //extend the player base if needed
+        // extend the player base if needed
         pos.pressed = true;
-        //returning an update position and player id if needed
+        // returning an update position and player id if needed
         return pos;
     }
 };

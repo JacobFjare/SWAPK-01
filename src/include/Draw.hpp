@@ -1,49 +1,58 @@
+#pragma once
 #include "Key.hpp"
-#include <vector>
+#include "Fruit.hpp"
+#include <deque>
 
 class Draw
 {
 
-    
-    private:
+private:
     static constexpr int W = 20;
     static constexpr int H = 20;
 
     int score = 0;
-    void draw_pos(int x, int y, const char* s)
+    void draw_pos(int x, int y, const char *s)
     {
-        mvaddstr(y+1, (x+1)*2, s);
+        mvaddstr(y + 1, (x + 1) * 2, s);
     }
 
-    struct Fruit;
-    public:
+public:
     Draw() = default;
-        struct Point {int x, y;};
+    struct Point
+    {
+        int x, y;
+    };
 
-
-    void draw(const std::vector<Point> Snake, Point Fruit, int score)
+    void draw(const std::deque<Point> &snake_body, struct Fruit *fruit, int score)
     {
         erase();
-        for(auto x = -1; x <= W; x++ )
+        // draw walls
+        for (auto x = -1; x <= W; x++)
         {
-            draw_pos(x, -1, "##"); 
+            draw_pos(x, -1, "##");
             draw_pos(x, H, "##");
         }
-        for(auto y = 0; y < H; y++)
+        for (auto y = 0; y < H; y++)
         {
-            draw_pos(-1, y, "##"); 
-            draw_pos(W, y, "##");        }
-
-        for(const auto & p : Snake)
-        {
-            draw_pos(p.x,p.y, "*");
+            draw_pos(-1, y, "##");
+            draw_pos(W, y, "##");
         }
-
-        draw_pos(Fruit.x, Fruit.y, "f");
-
-        draw_pos(Snake.front().x,Snake.front().y,"A");
-
-        mvprintw(H+2, 2, "Score: %d", score);
+        // draw snake
+        for (const auto &p : snake_body)
+        {
+            draw_pos(p.x, p.y, "*");
+        }
+        draw_pos(snake_body.front().x, snake_body.front().y, "A");
+        // draw fruit
+        // just to test - place fruit at 0/0 when it was eaten
+        if (!(fruit->pos_x == 0 && fruit->pos_y == 0))
+        {
+            int x = fruit->pos_x;
+            int y = fruit->pos_y;
+            draw_pos(x, y, "f");
+        }
+        // draw score
+        mvprintw(H + 2, 2, "Score: %d", score);
 
         refresh();
     }

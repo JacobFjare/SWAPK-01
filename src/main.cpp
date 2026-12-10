@@ -1,27 +1,37 @@
-#include <iostream>
 #include "include/Key.hpp"
 #include "include/Draw.hpp"
-int main () {
-    Key<int,1> key;
-    std::cout << "We Love Cpp!" << std::endl;
+#include "include/Game.hpp"
+#include "include/Snake.hpp"
+#include "include/Fruit.hpp"
 
-    initscr();
+int main()
+{
+    // init key
+    Key<int, 1> key;
+
+    // init screen
+    initscr(); /* starts curses mode */
     noecho();
     curs_set(0);
+
+    // Init drawer
     Draw drawer;
-    std::vector<Draw::Point> snake;
-    snake.push_back({5, 5});   // head 
-    snake.push_back({4, 5});
-    snake.push_back({3, 5});   // tail
 
-    Draw::Point Fruit{10,8};
+    // Init snake
+    std::deque<Draw::Point> snakeBody;      // because deque has push_front()
+    snakeBody.push_back(Draw::Point{5, 5}); // head
+    snakeBody.push_back(Draw::Point{4, 5});
+    snakeBody.push_back(Draw::Point{3, 5}); // tail
+    Snake snake(snakeBody);
 
-    drawer.draw(snake,Fruit, 0);
-    struct KEYPOS m;
+    // Init fruit
+    // Draw::Point fruit_point{10, 8};
+    struct Fruit fruit;
+    fruit.pos_x = 10;
+    fruit.pos_y = 10;
 
-
-    //m = key.KeySTM();
-    getch();
-    endwin();
-    return 0;
-}
+    // Init and start the game
+    Game game(snake, &fruit, drawer, key);
+    game.init_map();
+    game.run();
+};
