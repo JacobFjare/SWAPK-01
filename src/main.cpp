@@ -3,6 +3,11 @@
 #include "include/Game.hpp"
 #include "include/Snake.hpp"
 #include "include/Fruit.hpp"
+#include "config.hpp"
+
+constexpr int config[] = {
+    #include "config.csv"
+};
 
 int main()
 {
