@@ -4,13 +4,25 @@
 #include "include/Snake.hpp"
 #include "include/Fruit.hpp"
 #include "config.hpp"
-
-constexpr int config[] = {
-    #include "config.csv"
-};
+#include "iostream"
 
 int main()
 {
+/*     std::cout << "CONFIG SETTINGS\n";
+
+    std::cout 
+        << "|Player Count: " << playerCount
+        << "|Speed: "  << speed 
+        << "|Width: " << width 
+        << "|Height: " << height << "|\n\n";
+
+    std::cout << "PLAYER NAMES\n";
+    for (int i = 1; i <= playerCount; i++){
+        std::cout << "Player " << i << ": " << playerNames[i-1] << std::endl;
+    }
+    return 0;
+     */
+
     // init key
     Key<int, 1> key;
 

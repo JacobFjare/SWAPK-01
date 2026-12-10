@@ -38,8 +38,8 @@ done
         printf '    "%s",\n' "$name"
     done
     printf '%s\n' '};'
-} > src/config.hpp
+} > config.hpp
 
-g++ -std=c++17 -O3 main.cpp -o program
+g++ -std=c++20 -O3 main.cpp -o program -lncursesw
 
 echo "Build complete."
