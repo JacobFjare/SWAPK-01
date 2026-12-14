@@ -2,3 +2,5 @@
 .vscode
 *.out
 app
+/src/program
+/src/config.hpp
