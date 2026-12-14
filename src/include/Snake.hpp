@@ -2,13 +2,13 @@
 #include "Draw.hpp"
 #include "Fruit.hpp"
 #include "Point.hpp"
-#include <deque>
+#include "SnakeBody.hpp"
 
 class Snake
 {
 public:
     // give snakeBody as argument?
-    Snake(std::deque<Point> snakeBody) : snake_body_(snakeBody), last_direction_(DIRECTION::RIGHT) {};
+    Snake(SnakeBody snakeBody) : snake_body_(snakeBody), last_direction_(DIRECTION::RIGHT) {};
 
     // Copy constructor - think about if moving is better
     Snake(const Snake &other) : snake_body_(other.snake_body_), last_direction_(other.last_direction_) {};
@@ -73,7 +73,7 @@ public:
     {
         if (!hit_fruit)
         {
-            snake_body_.pop_back(); // snake grows if it hit fruit
+            snake_body_.pop_front(); // new head, tail position is removed
         }
         else
         {
@@ -84,33 +84,25 @@ public:
     bool move(const DIRECTION &dir, struct Fruit *fruit)
     {
         DIRECTION next_dir = determine_next_dir(dir);
-        Point next_head_position = determine_next_point(snake_body_.front(), next_dir);
-        snake_body_.push_front(next_head_position);
+        Point next_head_position = determine_next_point(snake_body_.get_back(), next_dir);
+        snake_body_.push_back(next_head_position);
         bool hit_fruit = check_food_hit(next_head_position, fruit);
         handle_fruit(hit_fruit, fruit);
         last_direction_ = next_dir;
         return hit_fruit;
     }
 
-    const std::deque<Point> &get_snake_body() const
+    const SnakeBody &get_snake_body() const
     {
         return snake_body_;
     }
 
-    const Point &get_snake_head() const
+    const Point get_snake_head() const
     {
-        return snake_body_.front();
+        return snake_body_.get_back();
     }
 
 private:
-    std::deque<Point> snake_body_;
+    SnakeBody snake_body_;
     DIRECTION last_direction_;
 };
-
-// We could implement the deque ourselves later:
-// interesting because it uses templates and pmr
-/*template<typename T, std::pmr::polymorphic_allocator<T>>
-class snakeDeque
-{
-
-};*/

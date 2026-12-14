@@ -15,21 +15,21 @@ enum GAMESTATE
     RUNNING,
     ENDED
 };
-template<int W, int H>
+template <int W, int H>
 class Game
 {
 public:
     // Key is hard coded for now, change later so that game works for different playerCounts
     // passing by reference?
-    Game(Snake &snake, struct Fruit *fruit, Draw<W,H> &draw, Key<int, 1> &key, Scoreboard &board, int row, int ID)
-        : snake_(snake), fruit_(fruit), draw_(draw), key_(key), state_(GAMESTATE::RUNNING), board_(board), row_(row),current_player_id_(ID) {};
+    Game(Snake &snake, struct Fruit *fruit, Draw<W, H> &draw, Key<int, 1> &key, Scoreboard &board, int row, int ID)
+        : snake_(snake), fruit_(fruit), draw_(draw), key_(key), state_(GAMESTATE::RUNNING), board_(board), row_(row), current_player_id_(ID) {};
 
     // Copy constructor
     // Assignment operator
 
     void init_map()
     {
-        draw_.draw(snake_.get_snake_body(), fruit_, 0);
+        draw_.draw(snake_.get_snake_body().get_elements(), fruit_, 0);
         board_.update_score(row_);
     }
 
@@ -41,7 +41,7 @@ public:
             static bool ate_fruit = false;
             if (ate_fruit)
             {
-                //SO FAR WORKS WITH 1 GAME CLASS FOR EACH PLAYER. 
+                // SO FAR WORKS WITH 1 GAME CLASS FOR EACH PLAYER.
                 board_.add_point(current_player_id_);
                 set_fruit_position();
             };
@@ -55,9 +55,9 @@ public:
             ate_fruit = snake_.move(next_dir, fruit_);
 
             // redraw map
-            draw_.draw(snake_.get_snake_body(), fruit_, 0);
+            draw_.draw(snake_.get_snake_body().get_elements(), fruit_, 0);
 
-            //scoreboard
+            // scoreboard
             board_.update_score(row_);
 
             // check game state/ wall collision
@@ -78,7 +78,7 @@ public:
     bool check_wall_collision(const Point &pos_snake_head)
     {
         bool wall_collision = false;
-        if (pos_snake_head.x >= W-1 || pos_snake_head.y >= H-1 || pos_snake_head.x <= 0 || pos_snake_head.y <= 0)
+        if (pos_snake_head.x >= W - 1 || pos_snake_head.y >= H - 1 || pos_snake_head.x <= 0 || pos_snake_head.y <= 0)
         {
             wall_collision = true;
         }
@@ -100,7 +100,7 @@ public:
     // simplify
     Point find_fruit_position()
     {
-        const auto &snake_positions = snake_.get_snake_body();
+        const auto &snake_positions = snake_.get_snake_body().get_elements(); // to do: use iterators instead
         Point fruit_point;
         bool found_pos = false;
         while (!found_pos)
@@ -121,7 +121,7 @@ public:
     int generate_random_number()
     {
         int min = 1;
-        int max = W-1;
+        int max = W - 1;
         int range = max - min + 1;
         int num = rand() % range + min;
         return num;
@@ -130,10 +130,10 @@ public:
 private:
     Snake &snake_;
     struct Fruit *fruit_;
-    Draw<W,H> &draw_;
+    Draw<W, H> &draw_;
     Key<int, 1> &key_; // hard coded for now, change later
     GAMESTATE state_;
     Scoreboard &board_;
-    int row_ = 19; //row offset initial
+    int row_ = 19; // row offset initial
     int current_player_id_ = 1;
 };

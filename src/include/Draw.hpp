@@ -2,10 +2,9 @@
 #include "Key.hpp"
 #include "Fruit.hpp"
 #include "Point.hpp"
-#include <deque>
+#include <vector>
 
-
-template<int W, int H>
+template <int W, int H>
 class Draw
 {
 
@@ -21,9 +20,8 @@ private:
 
 public:
     Draw() = default;
-  
-    
-    void draw(const std::deque<Point> &snake_body, struct Fruit *fruit, int score)
+
+    void draw(const std::vector<Point> &snake_body, struct Fruit *fruit, int score)
     {
         erase();
         // draw walls
