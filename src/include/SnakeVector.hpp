@@ -1,16 +1,16 @@
 #pragma once
 #include <vector>
-#include "Draw.hpp"
+#include "Point.hpp"
 
 // type check for elements that are stored in SnakeBody?
-class SnakeBody
+class SnakeVector
 {
 public:
     // default constructor (constructing n copies of T vs. by an iterator-interval)
-    SnakeBody(int n) : buffer(n + 1), capacity(n), back(0), front(0) {};
+    SnakeVector(int n) : buffer(n + 1), capacity(n), back(0), front(0) {};
 
     // copy constructor
-    SnakeBody(const SnakeBody &other) : buffer(other.buffer), capacity(other.capacity), back(other.back), front(other.front) {};
+    SnakeVector(const SnakeVector &other) : buffer(other.buffer), capacity(other.capacity), back(other.back), front(other.front) {};
 
     // move constructor
     // copy assignemnt operator
@@ -45,7 +45,7 @@ public:
 
     // SEQUENCE CONTAINER OPERATIONS
 
-    void push_back(Draw::Point value)
+    void push_back(Point value)
     {
         if (full())
         {
@@ -55,18 +55,18 @@ public:
         back = (back + 1) % capacity;
     };
 
-    Draw::Point pop_front()
+    Point pop_front()
     {
         if (empty())
         {
             // throw error
         }
-        Draw::Point last_tail = buffer[front];
+        Point last_tail = buffer[front];
         front = (front + 1) % capacity;
         return last_tail;
     };
 
-    Draw::Point get_back() const
+    Point get_back() const
     {
         if (empty())
         {
@@ -81,10 +81,10 @@ public:
     // erase(); // returns iterator to next valid element or end - can be used by pop_front()
 
     // can be used by draw - to do: use iterator instead
-    std::vector<Draw::Point> get_elements() const
+    std::vector<Point> get_elements() const
     {
         const auto element_count = size();
-        std::vector<Draw::Point> elements;
+        std::vector<Point> elements;
         int buffer_index = (back + capacity - 1) % capacity;
         for (int i = 0; i < element_count; ++i)
         {
@@ -95,7 +95,7 @@ public:
     }
 
 private:
-    std::vector<Draw::Point> buffer;
+    std::vector<Point> buffer;
     int capacity;
     int back;
     int front;

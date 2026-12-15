@@ -4,7 +4,8 @@
 #include "include/Snake.hpp"
 #include "include/scoreboard.hpp"
 #include "include/Fruit.hpp"
-#include "include/SnakeBody.hpp"
+#include "include/SnakeList.hpp"
+#include "include/Point.hpp"
 #include "config.hpp"
 #include "iostream"
 #include <string>
@@ -24,12 +25,11 @@ int main()
     Draw<20, 20> drawer;
 
     // Init snake
-    // std::deque<Draw::Point> snakeBody;      // because deque has push_front()
-    SnakeBody snake_body(10);
-    snake_body.push_back(Point{5, 5}); // tail
-    snake_body.push_back(Point{4, 5});
-    snake_body.push_back(Point{3, 5}); // head
-    Snake snake(snake_body);
+    SnakeList *snake_list = new SnakeList();
+    snake_list->insert_front(Point{5, 5}); // tail
+    snake_list->insert_front(Point{4, 5});
+    snake_list->insert_front(Point{3, 5}); // head
+    Snake snake(snake_list);
 
     // Init fruit
     // Draw::Point fruit_point{10, 8};

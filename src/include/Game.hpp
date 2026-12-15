@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <functional> //for placeholder
 #include <random>
+#include "Point.hpp"
 
 enum GAMESTATE
 {
@@ -29,7 +30,7 @@ public:
 
     void init_map()
     {
-        draw_.draw(snake_.get_snake_body().get_elements(), fruit_, 0);
+        draw_.draw(snake_.get_snake_body(), fruit_, 0);
         board_.update_score(row_);
     }
 
@@ -55,7 +56,7 @@ public:
             ate_fruit = snake_.move(next_dir, fruit_);
 
             // redraw map
-            draw_.draw(snake_.get_snake_body().get_elements(), fruit_, 0);
+            draw_.draw(snake_.get_snake_body(), fruit_, 0);
 
             // scoreboard
             board_.update_score(row_);
@@ -100,16 +101,15 @@ public:
     // simplify
     Point find_fruit_position()
     {
-        const auto &snake_positions = snake_.get_snake_body().get_elements(); // to do: use iterators instead
+        SnakeList *snake_list = snake_.get_snake_body(); // to do: use iterators instead
         Point fruit_point;
         bool found_pos = false;
         while (!found_pos)
         {
             fruit_point.x = generate_random_number();
             fruit_point.y = generate_random_number();
-            auto myf = std::bind(occupies_same_position, fruit_point, std::placeholders::_1); // not really necessary here
-            int occupied = count_if(snake_positions.begin(), snake_positions.end(), myf);
-            if (occupied == 0)
+            if (!std::any_of(snake_list->begin(), snake_list->end(), [fruit_point](Point p)
+                             { return p.x == fruit_point.x && p.y == fruit_point.y; }))
             {
                 found_pos = true;
             }

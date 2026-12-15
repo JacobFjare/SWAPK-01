@@ -2,7 +2,7 @@
 #include "Key.hpp"
 #include "Fruit.hpp"
 #include "Point.hpp"
-#include <vector>
+#include "SnakeList.hpp"
 
 template <int W, int H>
 class Draw
@@ -21,7 +21,7 @@ private:
 public:
     Draw() = default;
 
-    void draw(const std::vector<Point> &snake_body, struct Fruit *fruit, int score)
+    void draw(SnakeList *snake_list, struct Fruit *fruit, int score)
     {
         erase();
         // draw walls
@@ -36,13 +36,18 @@ public:
             draw_pos(W, y, "##");
         }
         // draw snake
-        for (const auto &p : snake_body)
+        ForwardIterator itr = snake_list->begin();
+        // draw head
+        draw_pos((*itr).x, (*itr).y, "A");
+        ++itr;
+        // draw body
+        while (itr != snake_list->end())
         {
-            draw_pos(p.x, p.y, "*");
+            draw_pos((*itr).x, (*itr).y, "*");
+            ++itr;
         }
-        draw_pos(snake_body.front().x, snake_body.front().y, "A");
-        // draw fruit
-        // just to test - place fruit at 0/0 when it was eaten
+        //  draw fruit
+        //  just to test - place fruit at 0/0 when it was eaten
         if (!(fruit->pos_x == 0 && fruit->pos_y == 0))
         {
             int x = fruit->pos_x;
