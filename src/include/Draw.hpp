@@ -1,14 +1,17 @@
 #pragma once
 #include "Key.hpp"
 #include "Fruit.hpp"
+#include "Point.hpp"
 #include <deque>
 
+
+template<int W, int H>
 class Draw
 {
 
 private:
-    static constexpr int W = 20;
-    static constexpr int H = 20;
+    static constexpr int W_ = W;
+    static constexpr int H_ = H;
 
     int score = 0;
     void draw_pos(int x, int y, const char *s)
@@ -18,11 +21,8 @@ private:
 
 public:
     Draw() = default;
-    struct Point
-    {
-        int x, y;
-    };
-
+  
+    
     void draw(const std::deque<Point> &snake_body, struct Fruit *fruit, int score)
     {
         erase();

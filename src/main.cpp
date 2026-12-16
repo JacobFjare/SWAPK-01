@@ -32,13 +32,13 @@ int main()
     curs_set(0);
 
     // Init drawer
-    Draw drawer;
+    Draw<20, 20> drawer;
 
     // Init snake
-    std::deque<Draw::Point> snakeBody;      // because deque has push_front()
-    snakeBody.push_back(Draw::Point{5, 5}); // head
-    snakeBody.push_back(Draw::Point{4, 5});
-    snakeBody.push_back(Draw::Point{3, 5}); // tail
+    std::deque<Point> snakeBody;      // because deque has push_front()
+    snakeBody.push_back(Point{5, 5}); // head
+    snakeBody.push_back(Point{4, 5});
+    snakeBody.push_back(Point{3, 5}); // tail
     Snake snake(snakeBody);
 
     // Init fruit

@@ -1,13 +1,14 @@
 #pragma once
 #include "Draw.hpp"
 #include "Fruit.hpp"
+#include "Point.hpp"
 #include <deque>
 
 class Snake
 {
 public:
     // give snakeBody as argument?
-    Snake(std::deque<Draw::Point> snakeBody) : snake_body_(snakeBody), last_direction_(DIRECTION::RIGHT) {};
+    Snake(std::deque<Point> snakeBody) : snake_body_(snakeBody), last_direction_(DIRECTION::RIGHT) {};
 
     // Copy constructor - think about if moving is better
     Snake(const Snake &other) : snake_body_(other.snake_body_), last_direction_(other.last_direction_) {};
@@ -34,7 +35,7 @@ public:
     }
 
     // determine the next point the snake will move to
-    Draw::Point determine_next_point(Draw::Point snake_head, DIRECTION dir)
+    Point determine_next_point(Point snake_head, DIRECTION dir)
     {
         int curr_x = snake_head.x;
         int curr_y = snake_head.y;
@@ -55,11 +56,11 @@ public:
             next_y = curr_y + 1;
             break;
         }
-        Draw::Point next_position{next_x, next_y};
+        Point next_position{next_x, next_y};
         return next_position;
     }
 
-    bool check_food_hit(Draw::Point next_head_position, struct Fruit *fruit)
+    bool check_food_hit(Point next_head_position, struct Fruit *fruit)
     {
         if (next_head_position.x == fruit->pos_x && next_head_position.y == fruit->pos_y)
         {
@@ -83,7 +84,7 @@ public:
     bool move(const DIRECTION &dir, struct Fruit *fruit)
     {
         DIRECTION next_dir = determine_next_dir(dir);
-        Draw::Point next_head_position = determine_next_point(snake_body_.front(), next_dir);
+        Point next_head_position = determine_next_point(snake_body_.front(), next_dir);
         snake_body_.push_front(next_head_position);
         bool hit_fruit = check_food_hit(next_head_position, fruit);
         handle_fruit(hit_fruit, fruit);
@@ -91,18 +92,18 @@ public:
         return hit_fruit;
     }
 
-    const std::deque<Draw::Point> &get_snake_body() const
+    const std::deque<Point> &get_snake_body() const
     {
         return snake_body_;
     }
 
-    const Draw::Point &get_snake_head() const
+    const Point &get_snake_head() const
     {
         return snake_body_.front();
     }
 
 private:
-    std::deque<Draw::Point> snake_body_;
+    std::deque<Point> snake_body_;
     DIRECTION last_direction_;
 };
 
