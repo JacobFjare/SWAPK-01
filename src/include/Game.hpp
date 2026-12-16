@@ -71,7 +71,7 @@ public:
     bool check_wall_collision(const Point &pos_snake_head)
     {
         bool wall_collision = false;
-        if (pos_snake_head.x >= 19 || pos_snake_head.y >= 19 || pos_snake_head.x <= 0 || pos_snake_head.y <= 0)
+        if (pos_snake_head.x >= W-1 || pos_snake_head.y >= H-1 || pos_snake_head.x <= 0 || pos_snake_head.y <= 0)
         {
             wall_collision = true;
         }
