@@ -1,7 +1,6 @@
 #pragma once
 #include "Point.hpp"
 #include <iterator>
-#include <type_traits>
 
 // node class
 class Node
@@ -32,10 +31,14 @@ private:
 };
 
 // forward iterator
-class ForwardIterator : public std::iterator<std::forward_iterator_tag, std::ptrdiff_t>
+class ForwardIterator
 {
 public:
-    // to do: use typedefs
+    using difference_type = std::ptrdiff_t; // result of pointer subtraction
+    using value_type = Point;
+    using pointer = Point *;
+    using reference = Point &;
+    using iterator_category = std::forward_iterator_tag;
 
     ForwardIterator(Node *n) : itr(n) {}
 
@@ -81,6 +84,7 @@ public:
     }
 
     // copy constructor + copy assignment (delete) - snake list can only have one owner
+    // Think about this; if we go back to copy - use copy'n'swap for copy assignment
     SnakeList(const SnakeList &other) = delete;
     SnakeList &operator=(const SnakeList &other) = delete;
 
@@ -92,14 +96,13 @@ public:
         other.count = 0;
     }
 
-    // use swap() instead?
     SnakeList &operator=(SnakeList &&other)
     {
         if (this == &other)
         {
             return *this;
         }
-        clear_all();
+        clear();
         first = other.first;
         other.first = nullptr;
         last = other.last;
@@ -112,10 +115,50 @@ public:
     // deleter
     ~SnakeList()
     {
-        clear_all();
+        clear();
     }
 
-    void clear_all()
+    // COMMON CONTAINER INTERFACE
+
+    // REQUIRED:
+
+    ForwardIterator begin()
+    {
+        return ForwardIterator(first->get_next());
+    }
+
+    ForwardIterator end()
+    {
+        return ForwardIterator(last);
+    }
+
+    int size()
+    {
+        return count;
+    }
+
+    bool empty()
+    {
+        return first->get_next() == last;
+    }
+
+    void swap(SnakeList &other) noexcept
+    {
+        std::swap(first, other.first);
+        std::swap(last, other.last);
+        std::swap(count, other.count);
+    }
+
+    // SEQUENCE CONTAINER OPERATIONS:
+
+    //  REQUIRED:
+
+    // insert(); // returns iterator to insertion point - can be used by push_back()
+    // erase(); // returns iterator to next valid element or end - can be used by pop_front()
+    // assign();
+    // emplace();
+
+    void clear()
     {
         Node *curr = first;
         while (curr != nullptr)
@@ -129,19 +172,9 @@ public:
         count = 0;
     }
 
-    // returns iterator that points to the element behind first
-    ForwardIterator begin()
-    {
-        return ForwardIterator(first->get_next());
-    }
+    // OPTIONAL:
 
-    // return iterator that points to last
-    ForwardIterator end()
-    {
-        return ForwardIterator(last);
-    }
-
-    Node *get_node_at(int position)
+    Node *at(int position)
     {
         Node *curr = first;
         for (int i = 0; i < position; ++i)
@@ -151,7 +184,7 @@ public:
         return curr;
     }
 
-    void insert_front(const Point &p)
+    void push_front(const Point &p)
     {
         Node *second = first->get_next();
         Node *to_be_inserted = new Node(p);
@@ -162,8 +195,8 @@ public:
 
     void pop_back()
     {
-        Node *previous = get_node_at(count - 1);
-        Node *to_be_deleted = get_node_at(count);
+        Node *previous = at(count - 1);
+        Node *to_be_deleted = at(count);
         previous->set_next(last);
         delete to_be_deleted;
         --count;

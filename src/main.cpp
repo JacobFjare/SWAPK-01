@@ -5,6 +5,7 @@
 #include "include/scoreboard.hpp"
 #include "include/Fruit.hpp"
 #include "include/SnakeList.hpp"
+#include "include/SnakeVector.hpp"
 #include "include/Point.hpp"
 #include "config.hpp"
 #include "iostream"
@@ -24,11 +25,11 @@ int main()
     // Init drawer
     Draw<20, 20> drawer;
 
-    // Init snake
+    // Init snake - as list
     SnakeList *snake_list = new SnakeList();
-    snake_list->insert_front(Point{5, 5}); // tail
-    snake_list->insert_front(Point{4, 5});
-    snake_list->insert_front(Point{3, 5}); // head
+    snake_list->push_front(Point{5, 5}); // tail
+    snake_list->push_front(Point{4, 5});
+    snake_list->push_front(Point{3, 5}); // head
     Snake snake(snake_list);
 
     // Init fruit

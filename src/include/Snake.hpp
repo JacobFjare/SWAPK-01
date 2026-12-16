@@ -85,7 +85,7 @@ public:
     {
         DIRECTION next_dir = determine_next_dir(dir);
         Point next_head_position = determine_next_point((*snake_body_->begin()), next_dir);
-        snake_body_->insert_front(next_head_position);
+        snake_body_->push_front(next_head_position);
         bool hit_fruit = check_food_hit(next_head_position, fruit);
         handle_fruit(hit_fruit, fruit);
         last_direction_ = next_dir;
