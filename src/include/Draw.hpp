@@ -37,7 +37,7 @@ public:
         }
         // draw snake
         ForwardIterator itr = snake_list->begin();
-        // draw head
+        // draw head - to do: find out why head doesn't get drawn in first frame
         draw_pos((*itr).x, (*itr).y, "A");
         ++itr;
         // draw body

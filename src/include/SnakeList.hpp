@@ -78,6 +78,7 @@ private:
 class SnakeList
 {
 public:
+    // to do: pass allocator / memory resource
     SnakeList() : first(new Node()), last(new Node()), count(0)
     {
         first->set_next(last);
@@ -186,15 +187,17 @@ public:
 
     void push_front(const Point &p)
     {
+        // use allocator to allocate memory
         Node *second = first->get_next();
         Node *to_be_inserted = new Node(p);
-        first->set_next(to_be_inserted);
         to_be_inserted->set_next(second);
+        first->set_next(to_be_inserted);
         ++count;
     }
 
     void pop_back()
     {
+        // use allocator to de-allocate memory and print stats
         Node *previous = at(count - 1);
         Node *to_be_deleted = at(count);
         previous->set_next(last);
@@ -206,4 +209,5 @@ private:
     Node *first;
     Node *last;
     int count;
+    // to do: add allocator
 };

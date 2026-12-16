@@ -2,7 +2,8 @@
 #include <vector>
 #include "Point.hpp"
 
-// type check for elements that are stored in SnakeBody?
+// to do: add random access (?) iterator, use std::ptrdiff_t to calculate in/decrement change
+// to do: add methods so that reverse iterator of random access iterator can be used
 class SnakeVector
 {
 public:
@@ -26,22 +27,17 @@ public:
             return back - front;
         }
         return capacity - (front - back);
-    };
+    }
 
     bool empty() const
     {
         return front == back;
-    };
+    }
 
     bool full() const
     {
         return (back + 1) % capacity == front;
-    };
-
-    // begin();
-    // end();
-    // operator==;
-    // void swap(vector &other);
+    }
 
     // SEQUENCE CONTAINER OPERATIONS
 
@@ -53,7 +49,7 @@ public:
         }
         buffer[back] = value;
         back = (back + 1) % capacity;
-    };
+    }
 
     Point pop_front()
     {
@@ -64,7 +60,7 @@ public:
         Point last_tail = buffer[front];
         front = (front + 1) % capacity;
         return last_tail;
-    };
+    }
 
     Point get_back() const
     {
@@ -74,11 +70,6 @@ public:
         }
         return (back == 0) ? buffer[capacity - 1] : buffer[back - 1];
     }
-
-    // IMPLEMENTATION HINTS (SEQUENCE CONTAINERS)
-
-    // insert(); // returns iterator to insertion point - can be used by push_back()
-    // erase(); // returns iterator to next valid element or end - can be used by pop_front()
 
     // can be used by draw - to do: use iterator instead
     std::vector<Point> get_elements() const

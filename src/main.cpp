@@ -11,6 +11,7 @@
 #include "iostream"
 #include <string>
 #include <vector>
+#include <fstream>
 
 int main()
 {
@@ -26,8 +27,8 @@ int main()
     Draw<20, 20> drawer;
 
     // Init snake - as list
-    SnakeList *snake_list = new SnakeList();
-    snake_list->push_front(Point{5, 5}); // tail
+    SnakeList *snake_list = new SnakeList(); // pass stats resource to snake list
+    snake_list->push_front(Point{5, 5});     // tail
     snake_list->push_front(Point{4, 5});
     snake_list->push_front(Point{3, 5}); // head
     Snake snake(snake_list);
