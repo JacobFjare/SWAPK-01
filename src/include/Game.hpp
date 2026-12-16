@@ -114,7 +114,7 @@ public:
     int generate_random_number()
     {
         int min = 1;
-        int max = 19;
+        int max = W-1;
         int range = max - min + 1;
         int num = rand() % range + min;
         return num;
