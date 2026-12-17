@@ -1,5 +1,7 @@
 #pragma once
 #include <ncurses.h>
+#include <string>
+#include <type_traits>
 #include <vector>
 #include <concepts>
 #include "Player.hpp"
@@ -8,14 +10,13 @@ const int minLevel = 1;
 class Scoreboard
 {
     public:
-        Scoreboard(int count, std::string name )
-        :Count(count)
+        explicit Scoreboard(const std::vector<std::string>& names)
+        :Count(static_cast<int>(names.size()))
         {
             score.reserve(Count);
             for(int i = 0; i < Count; i++)
             {
-                //push back data from players created from main/game
-                score.push_back(Player::PlayerInfo{std::string(name[i], 0, i+1)})
+                score.push_back(Player::PlayerInfo{names[i], 0, i + 1});
             }
         }
         template< typename... Args>
@@ -59,7 +60,7 @@ class Scoreboard
         {
             for(int i = 0; i < Count; i++)
             {
-                print_out_scores(row+i, score[i].Name, i + 1, "Score, ", score[i].score);
+                print_out_scores(row + i, score[i].Name, score[i].PlayerID, "Score: ", score[i].score);
                // print(row + i, "P", i + 1, "Score", score[i]);
             }
             //perhaps refresh here or not. dont know yet

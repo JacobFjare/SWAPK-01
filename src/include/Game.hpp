@@ -57,8 +57,7 @@ public:
             // redraw map
             draw_.draw(snake_.get_snake_body(), fruit_, 0);
 
-            //scoreboard MAYBE
-           // board_.update_score(row_);
+            board_.update_score(row_);
 
             // check game state/ wall collision
             if (check_wall_collision(snake_.get_snake_head()))

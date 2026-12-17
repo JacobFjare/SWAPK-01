@@ -2,9 +2,12 @@
 #include "include/Draw.hpp"
 #include "include/Game.hpp"
 #include "include/Snake.hpp"
+#include "include/scoreboard.hpp"
 #include "include/Fruit.hpp"
 #include "config.hpp"
 #include "iostream"
+#include <string>
+#include <vector>
 
 int main()
 {
@@ -33,7 +36,6 @@ int main()
 
     // Init drawer
     Draw drawer;
-    Scoreboard board(playerCount, playerNames);
 
     // Init snake
     std::deque<Draw::Point> snakeBody;      // because deque has push_front()
@@ -47,10 +49,17 @@ int main()
     struct Fruit fruit;
     fruit.pos_x = 10;
     fruit.pos_y = 10;
+    std::vector<std::string> playerNames;
+    for (int i = 0; i < playerCount; i++)
+    {
+        // Replace these temporary names with input or CSV values later.
+        playerNames.push_back("Player " + std::to_string(i + 1));
+    }
     //score board
-    scoreboard board_(1,"name");
+    Scoreboard board(playerNames);
     // Init and start the game
-    Game game(snake, &fruit, drawer, key, board, height + 3,board_, 19, 1);
+    //height = 0;
+    Game game(snake, &fruit, drawer, key, board, height + 3, 1);
     game.init_map();
     game.run();
 };
