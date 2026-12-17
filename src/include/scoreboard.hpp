@@ -2,6 +2,7 @@
 #include <ncurses.h>
 #include <vector>
 #include <concepts>
+#include "Player.hpp"
 enum  class playerCount {SinglePlayer, Multiplayer};
 const int minLevel = 1;
 class Scoreboard
@@ -50,11 +51,7 @@ class Scoreboard
         }
 
     private:
-        struct PlayerInfo {
-            std::string Name;
-            int score;
-            int PlayerID;
-        };
+    
        int Count = 0;
-       std::vector<int> score = {};
+       std::vector<Player::PlayerInfo> score = {};
 };
