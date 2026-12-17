@@ -33,6 +33,7 @@ int main()
 
     // Init drawer
     Draw drawer;
+    Scoreboard board(playerCount, playerNames);
 
     // Init snake
     std::deque<Draw::Point> snakeBody;      // because deque has push_front()
@@ -46,9 +47,10 @@ int main()
     struct Fruit fruit;
     fruit.pos_x = 10;
     fruit.pos_y = 10;
-
+    //score board
+    scoreboard board_(1,"name");
     // Init and start the game
-    Game game(snake, &fruit, drawer, key);
+    Game game(snake, &fruit, drawer, key, board, height + 3,board_, 19, 1);
     game.init_map();
     game.run();
 };
