@@ -49,16 +49,18 @@ int main()
     struct Fruit fruit;
     fruit.pos_x = 10;
     fruit.pos_y = 10;
-    std::vector<std::string> playerNames;
+
+    //get the names from the build.sh
+    std::vector<std::string> scoreboardNames;
     for (int i = 0; i < playerCount; i++)
     {
-        // Replace these temporary names with input or CSV values later.
-        playerNames.push_back("Player " + std::to_string(i + 1));
+        // build sh playerNames gets extracted here
+        scoreboardNames.emplace_back(::playerNames[i]);
     }
     //score board
-    Scoreboard board(playerNames);
+    Scoreboard board(scoreboardNames);
     // Init and start the game
-    //height = 0;
+    //uses height from build script
     Game game(snake, &fruit, drawer, key, board, height + 3, 1);
     game.init_map();
     game.run();

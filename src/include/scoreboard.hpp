@@ -60,7 +60,9 @@ class Scoreboard
         {
             for(int i = 0; i < Count; i++)
             {
-                print_out_scores(row + i, score[i].Name, score[i].PlayerID, "Score: ", score[i].score);
+                print_out_scores(row + i, "Player:", score[i].Name,
+                                 "ID:", score[i].PlayerID,
+                                 "Score:", score[i].score);
                // print(row + i, "P", i + 1, "Score", score[i]);
             }
             //perhaps refresh here or not. dont know yet
