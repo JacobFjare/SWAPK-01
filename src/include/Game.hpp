@@ -21,7 +21,7 @@ class Game
 public:
     // Key is hard coded for now, change later so that game works for different playerCounts
     // passing by reference?
-    Game(Snake &snake, struct Fruit *fruit, Draw &draw, Key<int, 1> &key, Scoreboard &board, int row, int ID)
+    Game(Snake &snake, struct Fruit *fruit, Draw<W,H> &draw, Key<int, 1> &key, Scoreboard &board, int row, int ID)
         : snake_(snake), fruit_(fruit), draw_(draw), key_(key), state_(GAMESTATE::RUNNING), board_(board), row_(row),current_player_id_(ID) {};
 
     // Copy constructor
