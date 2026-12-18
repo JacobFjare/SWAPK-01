@@ -3,7 +3,7 @@
 #include <iterator>
 #include <algorithm>
 
-// node class
+// node class - to do: find a solution for empty nodes
 class Node
 {
 public:
@@ -31,14 +31,14 @@ private:
     Point data;
 };
 
-// iterator
+// forward iterator
 class SnakeListIterator
 {
 public:
     using difference_type = std::ptrdiff_t; // result of pointer subtraction
     using value_type = Point;
-    using pointer = Point *;
-    using reference = Point &;
+    using pointer = Point *;   // should this be node?
+    using reference = Point &; // should this be node?
     using iterator_category = std::forward_iterator_tag;
 
     SnakeListIterator(Node *n) : itr(n) {}
@@ -82,6 +82,7 @@ class SnakeList
 {
 public:
     // to do: pass allocator / memory resource
+    // work with empty nodes?
     SnakeList() : first(new Node()), last(new Node()), count(0)
     {
         first->set_next(last);
@@ -121,10 +122,6 @@ public:
         clear();
     }
 
-    // COMMON CONTAINER INTERFACE
-
-    // REQUIRED:
-
     SnakeListIterator begin()
     {
         return SnakeListIterator(first->get_next());
@@ -152,18 +149,14 @@ public:
         std::swap(count, other.count);
     }
 
-    // SEQUENCE CONTAINER OPERATIONS:
-
-    //  REQUIRED:
-
-    // would normally return iterator to insertion point - can be used by push_back()
+    // would normally return iterator to insertion point which could be used by push_front()
     // here it is used as a shared interface with SnakeVector
     void insert(const Point &p)
     {
         push_front(p);
     }
 
-    // would normally return iterator to next valid element or end - can be used by pop_front()
+    // would normally return iterator to next valid element or end which could be used by pop_back()
     // here it is used as a shared interface with SnakeVector
     void erase()
     {
@@ -183,8 +176,6 @@ public:
         last = nullptr;
         count = 0;
     }
-
-    // OPTIONAL:
 
     Node *at(int position)
     {
@@ -214,6 +205,8 @@ public:
         --count;
     }
 
+    // The following methods are very similar for SnakeList and SnakeVector as the iterators cannot be used
+    // with std::visit (requires same return type for all variants)
     bool contains_point(const Point &fruit_point)
     {
         if (std::any_of(begin(), end(), [fruit_point](Point p)
@@ -232,7 +225,7 @@ public:
     }
 
 private:
-    Node *first;
+    Node *first; // raw pointer - SnakeList manages lifecycle of nodes
     Node *last;
     int count;
 };
