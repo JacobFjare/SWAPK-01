@@ -2,23 +2,29 @@
 #include <vector>
 #include "Point.hpp"
 
-// to do: add random access (?) iterator, use std::ptrdiff_t to calculate in/decrement change
-// to do: add methods so that reverse iterator of random access iterator can be used
+// iterator
+class SnakeVectorIterator
+{
+public:
+private:
+};
 class SnakeVector
 {
 public:
     // default constructor (constructing n copies of T vs. by an iterator-interval)
-    SnakeVector(int n) : buffer(n + 1), capacity(n), back(0), front(0) {};
+    SnakeVector(int n) : buffer(n), capacity(n), back(0), front(0) {};
 
-    // copy constructor
-    SnakeVector(const SnakeVector &other) : buffer(other.buffer), capacity(other.capacity), back(other.back), front(other.front) {};
-
-    // move constructor
-    // copy assignemnt operator
-    // move assignment operator
-    // destructor
+    // rule of zero - SnakeVector doesn't manage memory
 
     // COMMON CONTAINER INTERFACE
+
+    // REQUIRED
+
+    // use reverse iterator to match implementation for SnakeList
+    auto begin() {}
+
+    // use reverse iterator to match implementation for SnakeList
+    auto end() {}
 
     int size() const
     {
@@ -34,6 +40,8 @@ public:
         return front == back;
     }
 
+    // OPTIONAL
+
     bool full() const
     {
         return (back + 1) % capacity == front;
@@ -41,7 +49,24 @@ public:
 
     // SEQUENCE CONTAINER OPERATIONS
 
-    void push_back(Point value)
+    // REQUIRED
+
+    // would normally return iterator to insertion point - can be used by push_back()
+    // here it is used as a shared interface with SnakeList
+    void insert(const Point &p)
+    {
+        push_back(p);
+    }
+
+    // would normally return iterator to next valid element or end - can be used by pop_front()
+    // here it is used as a shared interface with SnakeList
+    void erase()
+    {
+        pop_front();
+    }
+
+    // OPTIONAL
+    void push_back(const Point &value)
     {
         if (full())
         {
@@ -51,39 +76,31 @@ public:
         back = (back + 1) % capacity;
     }
 
-    Point pop_front()
+    void pop_front()
     {
         if (empty())
         {
             // throw error
         }
-        Point last_tail = buffer[front];
         front = (front + 1) % capacity;
-        return last_tail;
     }
 
-    Point get_back() const
+    /*bool contains_point(const Point &fruit_point)
     {
-        if (empty())
+        if (std::any_of(begin(), end(), [fruit_point](Point p)
+                        { return p.x == fruit_point.x && p.y == fruit_point.y; }))
         {
-            // throw error
+            return true;
         }
-        return (back == 0) ? buffer[capacity - 1] : buffer[back - 1];
+        return false;
     }
 
-    // can be used by draw - to do: use iterator instead
-    std::vector<Point> get_elements() const
+    std::vector<Point> get_snake_points()
     {
-        const auto element_count = size();
-        std::vector<Point> elements;
-        int buffer_index = (back + capacity - 1) % capacity;
-        for (int i = 0; i < element_count; ++i)
-        {
-            elements.push_back(buffer[buffer_index]);
-            buffer_index = (buffer_index + capacity - 1) % capacity;
-        }
-        return elements;
-    }
+        std::vector<Point> snake_points;
+        std::copy(begin(), end(), std::back_inserter(snake_points));
+        return snake_points;
+    }*/
 
 private:
     std::vector<Point> buffer;

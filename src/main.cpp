@@ -33,6 +33,13 @@ int main()
     snake_list.push_front(Point{3, 5}); // head
     Snake snake(std::move(snake_list));
 
+    // Init snake - as vector
+    /*SnakeVector snake_vector(10);
+    snake_vector.push_back(Point{5, 5});
+    snake_vector.push_back(Point{4, 5});
+    snake_vector.push_back(Point{3, 5});
+    Snake snake(std::move(snake_vector));*/
+
     // Init fruit
     // Draw::Point fruit_point{10, 8};
     struct Fruit fruit;

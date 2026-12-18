@@ -1,6 +1,7 @@
 #pragma once
 #include "Point.hpp"
 #include <iterator>
+#include <algorithm>
 
 // node class
 class Node
@@ -30,8 +31,8 @@ private:
     Point data;
 };
 
-// forward iterator
-class ForwardIterator
+// iterator
+class SnakeListIterator
 {
 public:
     using difference_type = std::ptrdiff_t; // result of pointer subtraction
@@ -40,29 +41,31 @@ public:
     using reference = Point &;
     using iterator_category = std::forward_iterator_tag;
 
-    ForwardIterator(Node *n) : itr(n) {}
+    SnakeListIterator(Node *n) : itr(n) {}
 
-    ForwardIterator &operator++()
+    // should also be copy constructible and copy assignable
+
+    SnakeListIterator &operator++()
     {
         itr = itr->get_next();
         return *this;
     }
 
-    ForwardIterator &operator++(int)
+    SnakeListIterator &operator++(int)
     {
-        ForwardIterator tmp(*this);
+        SnakeListIterator tmp(*this);
         itr = itr->get_next();
         return tmp;
     }
 
-    bool operator==(const ForwardIterator &other) const
+    bool operator==(const SnakeListIterator &other) const
     {
-        return itr == other.itr;
+        return itr == other.itr; // check if thats correct
     }
 
-    bool operator!=(const ForwardIterator &other) const
+    bool operator!=(const SnakeListIterator &other) const
     {
-        return itr != other.itr;
+        return itr != other.itr; // check if thats correct
     }
 
     Point &operator*() const
@@ -85,19 +88,18 @@ public:
     }
 
     // copy constructor + copy assignment (delete) - snake list can only have one owner
-    // Think about this; if we go back to copy - use copy'n'swap for copy assignment
     SnakeList(const SnakeList &other) = delete;
     SnakeList &operator=(const SnakeList &other) = delete;
 
     // move constructor + move assignment
-    SnakeList(SnakeList &&other) : first(other.first), last(other.last), count(other.count)
+    SnakeList(SnakeList &&other) noexcept : first(other.first), last(other.last), count(other.count)
     {
         other.first = nullptr;
         other.last = nullptr;
         other.count = 0;
     }
 
-    SnakeList &operator=(SnakeList &&other)
+    SnakeList &operator=(SnakeList &&other) noexcept
     {
         if (this == &other)
         {
@@ -123,14 +125,14 @@ public:
 
     // REQUIRED:
 
-    ForwardIterator begin()
+    SnakeListIterator begin()
     {
-        return ForwardIterator(first->get_next());
+        return SnakeListIterator(first->get_next());
     }
 
-    ForwardIterator end()
+    SnakeListIterator end()
     {
-        return ForwardIterator(last);
+        return SnakeListIterator(last);
     }
 
     int size()
@@ -154,10 +156,19 @@ public:
 
     //  REQUIRED:
 
-    // insert(); // returns iterator to insertion point - can be used by push_back()
-    // erase(); // returns iterator to next valid element or end - can be used by pop_front()
-    // assign();
-    // emplace();
+    // would normally return iterator to insertion point - can be used by push_back()
+    // here it is used as a shared interface with SnakeVector
+    void insert(const Point &p)
+    {
+        push_front(p);
+    }
+
+    // would normally return iterator to next valid element or end - can be used by pop_front()
+    // here it is used as a shared interface with SnakeVector
+    void erase()
+    {
+        pop_back();
+    }
 
     void clear()
     {
@@ -187,7 +198,6 @@ public:
 
     void push_front(const Point &p)
     {
-        // use allocator to allocate memory
         Node *second = first->get_next();
         Node *to_be_inserted = new Node(p);
         to_be_inserted->set_next(second);
@@ -197,7 +207,6 @@ public:
 
     void pop_back()
     {
-        // use allocator to de-allocate memory and print stats
         Node *previous = at(count - 1);
         Node *to_be_deleted = at(count);
         previous->set_next(last);
@@ -205,9 +214,25 @@ public:
         --count;
     }
 
+    bool contains_point(const Point &fruit_point)
+    {
+        if (std::any_of(begin(), end(), [fruit_point](Point p)
+                        { return p.x == fruit_point.x && p.y == fruit_point.y; }))
+        {
+            return true;
+        }
+        return false;
+    }
+
+    std::vector<Point> get_snake_points()
+    {
+        std::vector<Point> snake_points;
+        std::copy(begin(), end(), std::back_inserter(snake_points));
+        return snake_points;
+    }
+
 private:
     Node *first;
     Node *last;
     int count;
-    // to do: add allocator
 };

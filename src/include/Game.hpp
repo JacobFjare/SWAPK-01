@@ -5,9 +5,7 @@
 #include "Fruit.hpp"
 #include "scoreboard.hpp"
 #include <iostream>
-#include <boost/bind/bind.hpp>
 #include <algorithm>
-#include <functional> //for placeholder
 #include <random>
 #include "Point.hpp"
 
@@ -76,6 +74,7 @@ public:
         std::cout << "Game ended - you hit a wall." << std::endl;
     };
 
+    // should the snake do that itself?
     bool check_wall_collision(const Point &pos_snake_head)
     {
         bool wall_collision = false;
@@ -86,16 +85,12 @@ public:
         return wall_collision;
     }
 
+    // should the fruit do that itself?
     void set_fruit_position()
     {
         Point fruit_pos = find_fruit_position();
         fruit_->pos_x = fruit_pos.x;
         fruit_->pos_y = fruit_pos.y;
-    }
-
-    static bool occupies_same_position(Point p1, Point p2)
-    {
-        return p1.x == p2.x && p1.y == p2.y;
     }
 
     Point find_fruit_position()
