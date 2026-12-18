@@ -8,11 +8,9 @@ class Snake
 {
 public:
     // give snakeBody as argument?
-    Snake(SnakeList *snake_list) : snake_body_(snake_list), last_direction_(DIRECTION::RIGHT) {};
+    Snake(SnakeList snake_list) : snake_body_(std::move(snake_list)), last_direction_(DIRECTION::RIGHT) {};
 
-    // Copy constructor - think about if moving is better
-    Snake(const Snake &other) : snake_body_(other.snake_body_), last_direction_(other.last_direction_) {};
-    // Assignment operator
+    // use default for moving (copying is not possible as snake body can only be moved)
 
     // checks if the snake tries to move in the opposite direction which is impossible
     bool is_opposite_dir(const DIRECTION &dir) const
@@ -73,7 +71,7 @@ public:
     {
         if (!hit_fruit)
         {
-            snake_body_->pop_back(); // new head, tail point is removed
+            snake_body_.pop_back(); // new head, tail point is removed
         }
         else
         {
@@ -84,25 +82,28 @@ public:
     bool move(const DIRECTION &dir, struct Fruit *fruit)
     {
         DIRECTION next_dir = determine_next_dir(dir);
-        Point next_head_position = determine_next_point((*snake_body_->begin()), next_dir);
-        snake_body_->push_front(next_head_position);
+        Point next_head_position = determine_next_point((*snake_body_.begin()), next_dir);
+        snake_body_.push_front(next_head_position);
         bool hit_fruit = check_food_hit(next_head_position, fruit);
         handle_fruit(hit_fruit, fruit);
         last_direction_ = next_dir;
         return hit_fruit;
     }
 
-    SnakeList *get_snake_body() const
+    // can be used by game class to pass points to the draw class
+    std::vector<Point> get_snake_points()
     {
-        return snake_body_;
+        std::vector<Point> snake_points;
+        std::copy(snake_body_.begin(), snake_body_.end(), std::back_inserter(snake_points));
+        return snake_points;
     }
 
-    const Point get_snake_head() const
+    const Point get_snake_head()
     {
-        return (*snake_body_->begin());
+        return *(snake_body_.begin());
     }
 
 private:
-    SnakeList *snake_body_;
+    SnakeList snake_body_;
     DIRECTION last_direction_;
 };

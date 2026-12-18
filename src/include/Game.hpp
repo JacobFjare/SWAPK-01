@@ -30,7 +30,7 @@ public:
 
     void init_map()
     {
-        draw_.draw(snake_.get_snake_body(), fruit_, 0);
+        draw_.draw(snake_.get_snake_points(), fruit_, 0);
         board_.update_score(row_);
     }
 
@@ -56,7 +56,7 @@ public:
             ate_fruit = snake_.move(next_dir, fruit_);
 
             // redraw map
-            draw_.draw(snake_.get_snake_body(), fruit_, 0);
+            draw_.draw(snake_.get_snake_points(), fruit_, 0);
 
             // scoreboard
             board_.update_score(row_);
@@ -98,17 +98,17 @@ public:
         return p1.x == p2.x && p1.y == p2.y;
     }
 
-    // simplify
+    // simplify - snake should do the check itself?
     Point find_fruit_position()
     {
-        SnakeList *snake_list = snake_.get_snake_body(); // to do: use iterators instead
+        std::vector<Point> snake_points = snake_.get_snake_points(); // to do: use iterators instead
         Point fruit_point;
         bool found_pos = false;
         while (!found_pos)
         {
             fruit_point.x = generate_random_number();
             fruit_point.y = generate_random_number();
-            if (!std::any_of(snake_list->begin(), snake_list->end(), [fruit_point](Point p)
+            if (!std::any_of(snake_points.begin(), snake_points.end(), [fruit_point](Point p)
                              { return p.x == fruit_point.x && p.y == fruit_point.y; }))
             {
                 found_pos = true;

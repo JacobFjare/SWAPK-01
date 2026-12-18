@@ -27,11 +27,11 @@ int main()
     Draw<20, 20> drawer;
 
     // Init snake - as list
-    SnakeList *snake_list = new SnakeList(); // pass stats resource to snake list
-    snake_list->push_front(Point{5, 5});     // tail
-    snake_list->push_front(Point{4, 5});
-    snake_list->push_front(Point{3, 5}); // head
-    Snake snake(snake_list);
+    SnakeList snake_list;               // pass stats resource to snake list
+    snake_list.push_front(Point{5, 5}); // tail
+    snake_list.push_front(Point{4, 5});
+    snake_list.push_front(Point{3, 5}); // head
+    Snake snake(std::move(snake_list));
 
     // Init fruit
     // Draw::Point fruit_point{10, 8};
