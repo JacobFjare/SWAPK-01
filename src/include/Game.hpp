@@ -98,18 +98,15 @@ public:
         return p1.x == p2.x && p1.y == p2.y;
     }
 
-    // simplify - snake should do the check itself?
     Point find_fruit_position()
     {
-        std::vector<Point> snake_points = snake_.get_snake_points(); // to do: use iterators instead
         Point fruit_point;
         bool found_pos = false;
         while (!found_pos)
         {
             fruit_point.x = generate_random_number();
             fruit_point.y = generate_random_number();
-            if (!std::any_of(snake_points.begin(), snake_points.end(), [fruit_point](Point p)
-                             { return p.x == fruit_point.x && p.y == fruit_point.y; }))
+            if (!snake_.contains_point(fruit_point))
             {
                 found_pos = true;
             }
