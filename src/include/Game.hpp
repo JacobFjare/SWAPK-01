@@ -3,7 +3,7 @@
 #include "Draw.hpp"
 #include "Key.hpp"
 #include "Fruit.hpp"
-#include "Point.hpp"
+#include "scoreboard.hpp"
 #include <iostream>
 #include <boost/bind/bind.hpp>
 #include <algorithm>
@@ -21,7 +21,8 @@ class Game
 public:
     // Key is hard coded for now, change later so that game works for different playerCounts
     // passing by reference?
-    Game(Snake &snake, struct Fruit *fruit, Draw<W,H> &draw, Key<int, 1> &key) : snake_(snake), fruit_(fruit), draw_(draw), key_(key), state_(GAMESTATE::RUNNING) {};
+    Game(Snake &snake, struct Fruit *fruit, Draw<W,H> &draw, Key<int, 1> &key, Scoreboard &board, int row, int ID)
+        : snake_(snake), fruit_(fruit), draw_(draw), key_(key), state_(GAMESTATE::RUNNING), board_(board), row_(row),current_player_id_(ID) {};
 
     // Copy constructor
     // Assignment operator
@@ -29,6 +30,7 @@ public:
     void init_map()
     {
         draw_.draw(snake_.get_snake_body(), fruit_, 0);
+        board_.update_score(row_);
     }
 
     void run()
@@ -39,6 +41,8 @@ public:
             static bool ate_fruit = false;
             if (ate_fruit)
             {
+                //SO FAR WORKS WITH 1 GAME CLASS FOR EACH PLAYER. 
+                board_.add_point(current_player_id_);
                 set_fruit_position();
             };
 
@@ -52,6 +56,9 @@ public:
 
             // redraw map
             draw_.draw(snake_.get_snake_body(), fruit_, 0);
+
+            //scoreboard
+            board_.update_score(row_);
 
             // check game state/ wall collision
             if (check_wall_collision(snake_.get_snake_head()))
@@ -126,4 +133,7 @@ private:
     Draw<W,H> &draw_;
     Key<int, 1> &key_; // hard coded for now, change later
     GAMESTATE state_;
+    Scoreboard &board_;
+    int row_ = 19; //row offset initial
+    int current_player_id_ = 1;
 };

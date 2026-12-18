@@ -2,8 +2,12 @@
 #include "include/Draw.hpp"
 #include "include/Game.hpp"
 #include "include/Snake.hpp"
+#include "include/scoreboard.hpp"
 #include "include/Fruit.hpp"
 #include "config.hpp"
+#include "iostream"
+#include <string>
+#include <vector>
 
 int main()
 {
@@ -31,8 +35,18 @@ int main()
     fruit.pos_x = 10;
     fruit.pos_y = 10;
 
+    //get the names from the build.sh
+    std::vector<std::string> scoreboardNames;
+    for (int i = 0; i < playerCount; i++)
+    {
+        // build sh playerNames gets extracted here
+        scoreboardNames.emplace_back(::playerNames[i]);
+    }
+    //score board
+    Scoreboard board(scoreboardNames);
     // Init and start the game
-    Game game(snake, &fruit, drawer, key);
+    //uses height from build script
+    Game game(snake, &fruit, drawer, key, board, height + 3, 1);
     game.init_map();
     game.run();
 };

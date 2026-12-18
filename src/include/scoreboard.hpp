@@ -1,16 +1,23 @@
 #pragma once
 #include <ncurses.h>
+#include <string>
+#include <type_traits>
 #include <vector>
 #include <concepts>
+#include "Player.hpp"
 enum  class playerCount {SinglePlayer, Multiplayer};
 const int minLevel = 1;
 class Scoreboard
 {
     public:
-        Scoreboard(int count)
-        :Count(count),score(count,0)
+        explicit Scoreboard(const std::vector<std::string>& names)
+        :Count(static_cast<int>(names.size()))
         {
-
+            score.reserve(Count);
+            for(int i = 0; i < Count; i++)
+            {
+                score.push_back(Player::PlayerInfo{names[i], 0, i + 1});
+            }
         }
         template< typename... Args>
         void print_out_scores(int row, Args&&... args)
@@ -38,23 +45,32 @@ class Scoreboard
         }
         void add_point(int p)
         {
-         score[p] += 1;   
+         //score[p] += 1;
+         
+         for(auto &player : score)
+         {
+            if(player.PlayerID == p)
+            {
+               ++player.score;
+               return;
+            }
+         }
         }
         void update_score(int row)
         {
             for(int i = 0; i < Count; i++)
             {
-                print_out_scores(row+i, "P", i + 1, "Score, ", score[i]);
+                print_out_scores(row + i, "Player:", score[i].Name,
+                                 "ID:", score[i].PlayerID,
+                                 "Score:", score[i].score);
                // print(row + i, "P", i + 1, "Score", score[i]);
             }
+            //perhaps refresh here or not. dont know yet
+            refresh();
         }
 
     private:
-        struct PlayerInfo {
-            std::string Name;
-            int score;
-            int PlayerID;
-        };
+    
        int Count = 0;
-       std::vector<int> score = {};
+       std::vector<Player::PlayerInfo> score = {};
 };
