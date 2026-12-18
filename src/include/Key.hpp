@@ -26,7 +26,9 @@ struct KEYPOS
     int playerID = 0;
     bool pressed = false;
 };
-
+//constants to determine which input for the player
+constexpr int WASD = 1;
+constexpr int ARROW_KEYS = 2;
 template <std::integral NumberOfPlayer, NumberOfPlayer Count>
 class Key
 {
@@ -52,29 +54,33 @@ public:
         pos.playerID = NONE; // initial default. gets overridden if needed
         switch (ch)
         {
-        case 'w':
-        case 'W':
-            pos.dir = UP;
-            pos.playerID = PlayerONE;
-            break;
-        case 'a':
-        case 'A':
-            pos.dir = LEFT;
-            pos.playerID = PlayerONE;
-            break;
-        case 's':
-        case 'S':
-            pos.dir = DOWN;
-            pos.playerID = PlayerONE;
-            break;
-        case 'd':
-        case 'D':
-            pos.dir = RIGHT;
-            pos.playerID = PlayerONE;
-            break;
+            if (Count_ == WASD)
+            {
+            case 'w':
+            case 'W':
+                pos.dir = UP;
+                pos.playerID = PlayerONE;
+                break;
+            case 'a':
+            case 'A':
+                pos.dir = LEFT;
+                pos.playerID = PlayerONE;
+                break;
+            case 's':
+            case 'S':
+                pos.dir = DOWN;
+                pos.playerID = PlayerONE;
+                break;
+            case 'd':
+            case 'D':
+                pos.dir = RIGHT;
+                pos.playerID = PlayerONE;
+                break;
+            }
         }
-        // metaprogramming for multipler
-        if constexpr (Count_ >= 2)
+
+        // metaprogramming for multiplayer
+        if constexpr (Count_ == 2)
         {
             // arrow keys implementation
             switch (ch)

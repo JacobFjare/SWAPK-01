@@ -1,0 +1,82 @@
+name: Snake container
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: snake-container-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: Build image and compile Snake
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Build the container image
+        run: |
+          docker build \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --tag snake:ci .
+
+      - name: Compile Snake with sample settings
+        run: |
+          printf '%s\n' 1 4 20 20 Player |
+            docker run --rm -i snake:ci bash -c './build.sh && test -x ./program'
+
+      - name: Save the tested image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: docker save --output snake-image.tar snake:ci
+
+      - name: Upload the image for the publish job
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: snake-image
+          path: snake-image.tar
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    name: Publish to GitHub Container Registry
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+
+    steps:
+      - name: Download the tested image
+        uses: actions/download-artifact@v5
+        with:
+          name: snake-image
+
+      - name: Load the image
+        run: docker load --input snake-image.tar
+
+      - name: Sign in to GHCR
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" |
+            docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+
+      - name: Push commit and main tags
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          docker tag snake:ci "$image:$GITHUB_SHA"
+          docker tag snake:ci "$image:main"
+          docker push "$image:$GITHUB_SHA"
+          docker push "$image:main"
