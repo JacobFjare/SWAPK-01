@@ -3,6 +3,7 @@
 #include "Draw.hpp"
 #include "Key.hpp"
 #include "Fruit.hpp"
+#include "Point.hpp"
 #include <iostream>
 #include <boost/bind/bind.hpp>
 #include <algorithm>
@@ -14,13 +15,13 @@ enum GAMESTATE
     RUNNING,
     ENDED
 };
-
+template<int W, int H>
 class Game
 {
 public:
     // Key is hard coded for now, change later so that game works for different playerCounts
     // passing by reference?
-    Game(Snake &snake, struct Fruit *fruit, Draw &draw, Key<int, 1> &key) : snake_(snake), fruit_(fruit), draw_(draw), key_(key), state_(GAMESTATE::RUNNING) {};
+    Game(Snake &snake, struct Fruit *fruit, Draw<W,H> &draw, Key<int, 1> &key) : snake_(snake), fruit_(fruit), draw_(draw), key_(key), state_(GAMESTATE::RUNNING) {};
 
     // Copy constructor
     // Assignment operator
@@ -67,10 +68,10 @@ public:
         std::cout << "Game ended - you hit a wall." << std::endl;
     };
 
-    bool check_wall_collision(const Draw::Point &pos_snake_head)
+    bool check_wall_collision(const Point &pos_snake_head)
     {
         bool wall_collision = false;
-        if (pos_snake_head.x >= 19 || pos_snake_head.y >= 19 || pos_snake_head.x <= 0 || pos_snake_head.y <= 0)
+        if (pos_snake_head.x >= W-1 || pos_snake_head.y >= H-1 || pos_snake_head.x <= 0 || pos_snake_head.y <= 0)
         {
             wall_collision = true;
         }
@@ -79,21 +80,21 @@ public:
 
     void set_fruit_position()
     {
-        Draw::Point fruit_pos = find_fruit_position();
+        Point fruit_pos = find_fruit_position();
         fruit_->pos_x = fruit_pos.x;
         fruit_->pos_y = fruit_pos.y;
     }
 
-    static bool occupies_same_position(Draw::Point p1, Draw::Point p2)
+    static bool occupies_same_position(Point p1, Point p2)
     {
         return p1.x == p2.x && p1.y == p2.y;
     }
 
     // simplify
-    Draw::Point find_fruit_position()
+    Point find_fruit_position()
     {
         const auto &snake_positions = snake_.get_snake_body();
-        Draw::Point fruit_point;
+        Point fruit_point;
         bool found_pos = false;
         while (!found_pos)
         {
@@ -113,7 +114,7 @@ public:
     int generate_random_number()
     {
         int min = 1;
-        int max = 19;
+        int max = W-1;
         int range = max - min + 1;
         int num = rand() % range + min;
         return num;
@@ -122,7 +123,7 @@ public:
 private:
     Snake &snake_;
     struct Fruit *fruit_;
-    Draw &draw_;
+    Draw<W,H> &draw_;
     Key<int, 1> &key_; // hard coded for now, change later
     GAMESTATE state_;
 };
