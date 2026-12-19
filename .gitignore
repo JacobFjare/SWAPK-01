@@ -4,3 +4,5 @@
 app
 /src/program
 /src/config.hpp
+/config.hpp
+/src/build-local.sh

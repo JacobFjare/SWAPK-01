@@ -2,10 +2,9 @@
 #include "Key.hpp"
 #include "Fruit.hpp"
 #include "Point.hpp"
-#include <deque>
+#include <vector>
 
-
-template<int W, int H>
+template <int W, int H>
 class Draw
 {
 
@@ -21,9 +20,8 @@ private:
 
 public:
     Draw() = default;
-  
-    
-    void draw(const std::deque<Point> &snake_body, struct Fruit *fruit, int score)
+
+    void draw(std::vector<Point> snake_points, struct Fruit *fruit, int score)
     {
         erase();
         // draw walls
@@ -38,13 +36,15 @@ public:
             draw_pos(W, y, "##");
         }
         // draw snake
-        for (const auto &p : snake_body)
+        // draw head
+        draw_pos((snake_points[0]).x, (snake_points[0]).y, "A");
+        // draw body
+        for (int i = 1; i < snake_points.size(); ++i)
         {
-            draw_pos(p.x, p.y, "*");
+            draw_pos((snake_points[i]).x, (snake_points[i]).y, "*");
         }
-        draw_pos(snake_body.front().x, snake_body.front().y, "A");
-        // draw fruit
-        // just to test - place fruit at 0/0 when it was eaten
+        //  draw fruit
+        //  just to test - place fruit at 0/0 when it was eaten
         if (!(fruit->pos_x == 0 && fruit->pos_y == 0))
         {
             int x = fruit->pos_x;
