@@ -3,11 +3,11 @@
 #include <iterator>
 #include <algorithm>
 
-// node class - to do: find a solution for empty nodes
+// node class
 class Node
 {
 public:
-    Node() : data(0, 0), next(nullptr) {} // to do: figure out solution for empty point
+    Node() : next(nullptr) {} // first and last node don't hold points
 
     Node(const Point &point) : data(point), next(nullptr) {}
 
@@ -37,13 +37,11 @@ class SnakeListIterator
 public:
     using difference_type = std::ptrdiff_t; // result of pointer subtraction
     using value_type = Point;
-    using pointer = Point *;   // should this be node?
-    using reference = Point &; // should this be node?
+    using pointer = Point *;
+    using reference = Point &;
     using iterator_category = std::forward_iterator_tag;
 
     SnakeListIterator(Node *n) : itr(n) {}
-
-    // should also be copy constructible and copy assignable
 
     SnakeListIterator &operator++()
     {
@@ -51,21 +49,22 @@ public:
         return *this;
     }
 
-    SnakeListIterator &operator++(int)
+    // returns tmp by value to avoid dangling reference
+    SnakeListIterator operator++(int)
     {
         SnakeListIterator tmp(*this);
-        itr = itr->get_next();
+        ++(*this);
         return tmp;
     }
 
     bool operator==(const SnakeListIterator &other) const
     {
-        return itr == other.itr; // check if thats correct
+        return itr == other.itr;
     }
 
     bool operator!=(const SnakeListIterator &other) const
     {
-        return itr != other.itr; // check if thats correct
+        return !(*this == other);
     }
 
     Point &operator*() const
@@ -82,7 +81,6 @@ class SnakeList
 {
 public:
     // to do: pass allocator / memory resource
-    // work with empty nodes?
     SnakeList() : first(new Node()), last(new Node()), count(0)
     {
         first->set_next(last);
@@ -107,12 +105,8 @@ public:
             return *this;
         }
         clear();
-        first = other.first;
-        other.first = nullptr;
-        last = other.last;
-        other.last = nullptr;
-        count = other.count;
-        other.count = 0;
+        SnakeList tmp(std::move(other)); // strong guarantee using swap()
+        swap(tmp);
         return *this;
     }
 
@@ -220,7 +214,7 @@ public:
     std::vector<Point> get_snake_points()
     {
         std::vector<Point> snake_points;
-        std::copy(begin(), end(), std::back_inserter(snake_points));
+        std::copy(begin(), end(), std::back_inserter(snake_points)); // writes the points in iteration order
         return snake_points;
     }
 

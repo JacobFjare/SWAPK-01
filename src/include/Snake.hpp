@@ -13,7 +13,7 @@ class Snake
 public:
     Snake(SnakeBody snake_body) : snake_body_var_(std::move(snake_body)), last_direction_(DIRECTION::RIGHT) {};
 
-    // rule of zero - think about this (snake body is moved into snake class)
+    // rule of zero
 
     // Determining directions
     bool is_opposite_dir(const DIRECTION &dir) const

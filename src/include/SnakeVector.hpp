@@ -1,20 +1,21 @@
 #pragma once
 #include <vector>
+#include <cstddef>
 #include "Point.hpp"
 
 // bidirectional iterator - required for reverse iterator
 class SnakeVectorIterator
 {
 public:
-    typedef ptrdiff_t difference_type;
+    typedef std::ptrdiff_t difference_type;
     typedef Point value_type;
     typedef Point *pointer;
     typedef Point &reference;
     typedef std::bidirectional_iterator_tag iterator_category;
 
-    SnakeVectorIterator(Point *begin, int front, int position, int capacity) : begin_buffer(begin), front_(front), position_(position), capacity_(capacity) {}
+    SnakeVectorIterator(Point *buffer, int position, int capacity) : buffer_(buffer), position_(position), capacity_(capacity) {}
 
-    SnakeVectorIterator operator++()
+    SnakeVectorIterator &operator++()
     {
         position_ = (position_ + 1) % capacity_;
         return *this;
@@ -27,14 +28,17 @@ public:
         return tmp;
     }
 
-    bool operator==(const SnakeVectorIterator &other)
+    bool operator==(const SnakeVectorIterator &other) const
     {
         return position_ == other.position_;
     }
 
-    bool operator!=(const SnakeVectorIterator &other);
+    bool operator!=(const SnakeVectorIterator &other) const
+    {
+        return !(*this == other);
+    }
 
-    SnakeVectorIterator operator--()
+    SnakeVectorIterator &operator--()
     {
         position_ = (position_ == 0) ? capacity_ - 1 : position_ - 1;
         return *this;
@@ -47,14 +51,13 @@ public:
         return tmp;
     }
 
-    Point operator*()
+    Point &operator*() const
     {
-        return *(begin_buffer + position_);
+        return *(buffer_ + position_);
     }
 
 private:
-    Point *begin_buffer;
-    int front_;
+    Point *buffer_;
     int position_;
     int capacity_;
 };
@@ -68,13 +71,13 @@ public:
     SnakeVectorIterator begin()
     {
         Point *begin = &buffer[0];
-        return SnakeVectorIterator(begin, front, front, capacity);
+        return SnakeVectorIterator(begin, front, capacity);
     }
 
     SnakeVectorIterator end()
     {
         Point *begin = &buffer[0];
-        return SnakeVectorIterator(begin, front, back, capacity);
+        return SnakeVectorIterator(begin, back, capacity);
     }
 
     // iterator adapters - to be able to iterate from head to tail
@@ -121,13 +124,13 @@ public:
         pop_front();
     }
 
-    void push_back(const Point &value)
+    void push_back(const Point &p)
     {
         if (full())
         {
-            // throw error
+            // throw error or resize vector (could be interesting for PMR)
         }
-        buffer[back] = value;
+        buffer[back] = p;
         back = (back + 1) % capacity;
     }
 
@@ -135,7 +138,7 @@ public:
     {
         if (empty())
         {
-            // throw error
+            // throw error - but how should this be handled?
         }
         front = (front + 1) % capacity;
     }
