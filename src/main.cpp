@@ -27,19 +27,19 @@ int main()
     Draw<20, 20> drawer;
 
     // Init snake - as list
-    SnakeList snake_list;
+    /*SnakeList snake_list;
     snake_list.push_front(Point{5, 5});
     snake_list.push_front(Point{4, 5});
     snake_list.push_front(Point{3, 5});
-    Snake snake(std::move(snake_list));
+    Snake snake(std::move(snake_list));*/
     // snake list is move-only
 
     // Init snake - as vector
-    /*SnakeVector snake_vector(10); // to do: add possibility to resize
+    SnakeVector snake_vector(10); // to do: add possibility to resize
     snake_vector.push_back(Point{5, 5});
     snake_vector.push_back(Point{4, 5});
     snake_vector.push_back(Point{3, 5});
-    Snake snake(snake_vector);*/
+    Snake snake(snake_vector);
     // snake vector is copyable
 
     // Init fruit
