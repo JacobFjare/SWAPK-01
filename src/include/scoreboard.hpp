@@ -5,6 +5,7 @@
 #include <vector>
 #include <concepts>
 #include "Player.hpp"
+#include "FruitUDL.hpp"
 enum  class playerCount {SinglePlayer, Multiplayer};
 const int minLevel = 1;
 class Scoreboard
@@ -31,7 +32,12 @@ class Scoreboard
             if constexpr(std::is_integral_v<T>)
             {
                 printw("%d ", static_cast<int>(v));
-            }else if constexpr(std::is_same_v<T, std::string> )
+            }else if constexpr(std::is_integral_v<std::decay_t<T>>)
+            {
+                //print out for UDL 
+                printw("%d ",static_cast<int>(v));
+            }
+            else if constexpr(std::is_same_v<T, std::string> )
             {
                 printw("%s ", v.c_str());
             }else if constexpr(std::is_convertible_v<const T&, const char*>)
@@ -43,7 +49,7 @@ class Scoreboard
                 printw("NONE"); //maybe delete. depending on input
             }
         }
-        void add_point(int p)
+        void add_point(int p, int point)
         {
          //score[p] += 1;
          
@@ -51,10 +57,15 @@ class Scoreboard
          {
             if(player.PlayerID == p)
             {
-               ++player.score;
+               //++player.score;
+               player.score += point;
                return;
             }
          }
+        }
+        void add_point(int p, fruitUDL point)
+        {
+            add_point(p, points.val);
         }
         void update_score(int row)
         {
