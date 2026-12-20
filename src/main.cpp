@@ -20,7 +20,7 @@ int main()
     curs_set(0);
 
     // Init drawer
-    Draw<20, 20> drawer;
+    Draw<20, 20> drawer(20);
 
     // Init snake
     std::deque<Point> snakeBody;      // because deque has push_front()
