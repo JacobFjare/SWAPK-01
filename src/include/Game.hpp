@@ -15,13 +15,13 @@ enum GAMESTATE
     RUNNING,
     ENDED
 };
-template<int W, int H>
+template<int W, int H, int playerCount>
 class Game
 {
 public:
     // Key is hard coded for now, change later so that game works for different playerCounts
     // passing by reference?
-    Game(Snake &snake, struct Fruit *fruit, Draw<W,H> &draw, Key<int, 1> &key, Scoreboard &board, int row, int ID)
+    Game(Snake &snake, struct Fruit *fruit, Draw<W,H> &draw, Key<int, playerCount> &key, Scoreboard &board, int row, int ID)
         : snake_(snake), fruit_(fruit), draw_(draw), key_(key), state_(GAMESTATE::RUNNING), board_(board), row_(row),current_player_id_(ID) {};
 
     // Copy constructor
@@ -33,9 +33,9 @@ public:
         board_.update_score(row_);
     }
 
-    void run()
+    void run(KEYPOS m)
     {
-        while (!(state_ == GAMESTATE::ENDED))
+        if (!(state_ == GAMESTATE::ENDED))
         {
             // check if fruit needs to be replaced
             static bool ate_fruit = false;
@@ -47,9 +47,10 @@ public:
             };
 
             // poll new keys
+            /*
             struct KEYPOS m;
             m = key_.KeySTM();
-
+            */
             // move snake
             DIRECTION next_dir = m.pressed ? m.dir : DIRECTION::NO;
             ate_fruit = snake_.move(next_dir, fruit_);
@@ -74,7 +75,16 @@ public:
         // to do: use the map to display game ended
         std::cout << "Game ended - you hit a wall." << std::endl;
     };
-
+    bool game_alive()
+    {
+        if(GAMESTATE::RUNNING)
+        {
+            return true;
+        }else
+        {
+            return false;
+        }
+    }
     bool check_wall_collision(const Point &pos_snake_head)
     {
         bool wall_collision = false;

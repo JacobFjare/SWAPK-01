@@ -46,7 +46,34 @@ int main()
     Scoreboard board(scoreboardNames);
     // Init and start the game
     //uses height from build script
+    key<int,1> key;
+    Key<int,2> key2;
+    struct Fruit fruit2;
+    fruit2.pos_x = 10;
+    fruit2.pos_y = 10;
+    Snake snake2(snakeBody);
+    Draw<20, 20> drawer2(26);
+
     Game game(snake, &fruit, drawer, key, board, height + 3, 1);
+    Game game2(snake2, &fruit2, drawer2, key2, board, height + 3, 2);
+    
     game.init_map();
-    game.run();
+    game2.init_map();
+    nodelay(stdscr, TRUE);
+    keypad(stdscr, TRUE);
+    while(1)
+    {
+        KEYPOS m;
+        if(game.game_alive())
+        {
+            m = key.KeySTM();
+            game.run(m);
+        }
+        if(game2.game_alive())
+        {
+            m = key2.KeySTM();
+            game2.run(m);
+        }
+    }
+    //game.run();
 };
