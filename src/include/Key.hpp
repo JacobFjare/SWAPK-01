@@ -43,8 +43,9 @@ public:
 
     KEYPOS KeySTM()
     {
-        KEYPOS pos;
+        KEYPOS pos{NO,NONE,false};
         nodelay(stdscr, TRUE); // non blocking
+        keypad(stdscr, TRUE);  //normally special keys turned off. now on.
         int ch = getch();      // returns an integer corresponding to the key pressed
         if (ch == ERR)
         { // something went wrong
@@ -54,6 +55,7 @@ public:
         pos.playerID = NONE; // initial default. gets overridden if needed
         if constexpr(Count_ == WASD)         // constxpr 
             {
+                
         switch (ch)
         {
             
@@ -61,21 +63,25 @@ public:
             case 'W':
                 pos.dir = UP;
                 pos.playerID = PlayerONE;
+                pos.pressed = true;
                 break;
             case 'a':
             case 'A':
                 pos.dir = LEFT;
                 pos.playerID = PlayerONE;
+                pos.pressed = true;
                 break;
             case 's':
             case 'S':
                 pos.dir = DOWN;
                 pos.playerID = PlayerONE;
+                pos.pressed = true;
                 break;
             case 'd':
             case 'D':
                 pos.dir = RIGHT;
                 pos.playerID = PlayerONE;
+                pos.pressed = true;
                 break;
             default:
                 pos.pressed = false;
@@ -84,36 +90,42 @@ public:
         }
 
         // metaprogramming for multiplayer
-        if constexpr (Count_ == 2)
+        if constexpr (Count_ == ARROW_KEYS)
         {
+            pos.pressed = true;
             // arrow keys implementation
             switch (ch)
             {
             case KEY_UP:
                 pos.dir = UP;
                 pos.playerID = PlayerTWO;
+                pos.pressed = true;
                 break;
             case KEY_LEFT:
                 pos.dir = LEFT;
                 pos.playerID = PlayerTWO;
+                pos.pressed = true;
                 break;
             case KEY_DOWN:
                 pos.dir = DOWN;
                 pos.playerID = PlayerTWO;
+                pos.pressed = true;
                 break;
             case KEY_RIGHT:
                 pos.dir = RIGHT;
                 pos.playerID = PlayerTWO;
+                pos.pressed = true;
                 break;
              default:
                 pos.pressed = false;
                 pos.dir = NO;
             
             }
+             
         }
 
         // extend the player base if needed
-        pos.pressed = true;
+       
         // returning an update position and player id if needed
         return pos;
     }
