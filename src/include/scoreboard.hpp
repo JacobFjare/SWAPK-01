@@ -65,7 +65,7 @@ class Scoreboard
         }
         void add_point(int p, fruitUDL point)
         {
-            add_point(p, points.val);
+            add_point(p, point.val);
         }
         void update_score(int row)
         {

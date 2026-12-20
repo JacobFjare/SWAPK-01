@@ -51,8 +51,7 @@ public:
             int y = fruit->pos_y;
             draw_pos(x, y, "f");
         }
-        // draw score
-        mvprintw(H + 2, 2, "Score: %d", score);
+       
 
         refresh();
     }
