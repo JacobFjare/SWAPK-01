@@ -32,10 +32,9 @@ class Scoreboard
             if constexpr(std::is_integral_v<T>)
             {
                 printw("%d ", static_cast<int>(v));
-            }else if constexpr(std::is_integral_v<std::decay_t<T>>)
+            }else if constexpr(std::is_same_v<std::decay_t<T>, fruitUDL>)
             {
-                //print out for UDL 
-                printw("%d ",static_cast<int>(v));
+                printw("%d_fruit ", v.val);
             }
             else if constexpr(std::is_same_v<T, std::string> )
             {
@@ -49,32 +48,27 @@ class Scoreboard
                 printw("NONE"); //maybe delete. depending on input
             }
         }
-        void add_point(int p, int point)
+        void add_point(int p)
         {
-         //score[p] += 1;
+         //no need to pass UDL anyway imo.
          
          for(auto &player : score)
          {
             if(player.PlayerID == p)
             {
-               //++player.score;
-               player.score += point;
+               player.score += 1;
                return;
             }
          }
         }
-        void add_point(int p, fruitUDL point)
-        {
-            add_point(p, point.val);
-        }
+       
         void update_score(int row)
         {
             for(int i = 0; i < Count; i++)
             {
                 print_out_scores(row + i, "Player:", score[i].Name,
                                  "ID:", score[i].PlayerID,
-                                 "Score:", score[i].score);
-               // print(row + i, "P", i + 1, "Score", score[i]);
+                                 "Score:", UDLPRINT(score[i].score));
             }
             //perhaps refresh here or not. dont know yet
             refresh();

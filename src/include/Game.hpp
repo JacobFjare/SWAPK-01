@@ -42,7 +42,7 @@ public:
             if (ate_fruit)
             {
                 //SO FAR WORKS WITH 1 GAME CLASS FOR EACH PLAYER. 
-                board_.add_point(current_player_id_, 1_fruit);
+                board_.add_point(current_player_id_);
                 set_fruit_position();
             };
 
