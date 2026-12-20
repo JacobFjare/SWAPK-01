@@ -52,10 +52,11 @@ public:
             return pos; // no move request
         }
         pos.playerID = NONE; // initial default. gets overridden if needed
+        if constexpr(Count_ == WASD)         // constxpr 
+            {
         switch (ch)
         {
-            if constexpr(Count_ == WASD)         // constxpr 
-            {
+            
             case 'w':
             case 'W':
                 pos.dir = UP;
