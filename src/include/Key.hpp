@@ -54,7 +54,7 @@ public:
         pos.playerID = NONE; // initial default. gets overridden if needed
         switch (ch)
         {
-            if (Count_ == WASD)
+            if constexpr(Count_ == WASD)         // constxpr 
             {
             case 'w':
             case 'W':

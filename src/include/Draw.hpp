@@ -21,7 +21,7 @@ private:
 
 public:
     Draw() = default;
-  
+    
     
     void draw(const std::deque<Point> &snake_body, struct Fruit *fruit, int score)
     {
