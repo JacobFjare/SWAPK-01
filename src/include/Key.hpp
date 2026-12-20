@@ -77,6 +77,9 @@ public:
                 pos.dir = RIGHT;
                 pos.playerID = PlayerONE;
                 break;
+            default:
+                pos.pressed = false;
+                pos.dir = NO;
             }
         }
 
@@ -102,6 +105,10 @@ public:
                 pos.dir = RIGHT;
                 pos.playerID = PlayerTWO;
                 break;
+             default:
+                pos.pressed = false;
+                pos.dir = NO;
+            
             }
         }
 
