@@ -45,7 +45,9 @@ int main()
     //score board
     Scoreboard board(scoreboardNames);
     // Init and start the game
-    //uses height from build script
+    //uses height from build script)
+    //testing...
+    
     Game game(snake, &fruit, drawer, key, board, height + 3, 1);
     game.init_map();
     game.run();
