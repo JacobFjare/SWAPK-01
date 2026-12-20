@@ -25,6 +25,7 @@ public:
     
     void draw(const std::deque<Point> &snake_body, struct Fruit *fruit, int score)
     {
+        //do to remove erase and refresh outside from draw class 
         erase();
         // draw walls
         for (auto x = -1; x <= W; x++)
