@@ -4,13 +4,33 @@
 #include "include/Snake.hpp"
 #include "include/scoreboard.hpp"
 #include "include/Fruit.hpp"
+#include <boost/signals2.hpp>
 #include "config.hpp"
 #include "iostream"
 #include <string>
 #include <vector>
+struct AliveStatus
+{
+    using result_type = bool;
 
+    template<typename itinput>
+    bool operator()(itinput first, itinput last) const
+    {
+        for(auto it = first; it != last; ++it)
+        {
+            if(*it)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+};
 int main()
 {
+    //boost stuff
+    boost::signals2::signal<bool(), AliveStatus> GameAlive;
+   
     // init key
     Key<int, 1> key;
 
@@ -54,9 +74,13 @@ int main()
     Snake snake2(snakeBody);
     Draw<20, 20> drawer2(26);
 
-    Game game(snake, &fruit, drawer, key, board, height + 3, 1);
-    Game game2(snake2, &fruit2, drawer2, key2, board, height + 3, 2);
+    Game<width,height,playerCount> game(snake, &fruit, drawer, key, board, height + 3, 1);
+    Game<width,height,playerCount> game2(snake2, &fruit2, drawer2, key2, board, height + 3, 2);
     
+    //boost signal connection
+    GameAlive.connect([&game]() { return game.game_alive(); });
+    GameAlive.connect([&game2]() { return game2.game_alive(); });
+
     game.init_map();
     game2.init_map();
     nodelay(stdscr, TRUE);
