@@ -87,8 +87,8 @@ int main()
     Snake snake2(snake_vector);
     Draw<20, 20> drawer2(26);
 
-    Game<width, height, playerCount, Key<int, 1>> game(snake, &fruit, drawer, key, board, height + 3, 1);
-    Game<width, height, playerCount, Key<int, 2>> game2(snake2, &fruit2, drawer2, key2, board, height + 3, 2);
+    Game<width, height, playerCount, Key<int, 1>> game(snake, fruit, drawer, key, board, height + 3, 1);
+    Game<width, height, playerCount, Key<int, 2>> game2(snake2, fruit2, drawer2, key2, board, height + 3, 2);
 
     // boost signal connection
     GameAlive.connect([&game]()
@@ -98,18 +98,17 @@ int main()
 
     game.init_map();
     game2.init_map();
-    nodelay(stdscr, TRUE); 
-    keypad(stdscr, TRUE);  //normally special keys turned off. now on.
+    nodelay(stdscr, TRUE);
+    keypad(stdscr, TRUE); // normally special keys turned off. now on.
     using clk = std::chrono::steady_clock;
     constexpr auto ms = std::chrono::milliseconds(1000);
     auto tick = clk::now() + ms;
-
 
     KEYPOS m1{NO, PlayerONE, false};
     KEYPOS m2{NO, PlayerTWO, false};
     while (GameAlive())
     {
-       
+
         int ch;
         while ((ch = getch()) != ERR)
         {
@@ -126,13 +125,13 @@ int main()
             game.run(m1);
             game2.run(m2);
             refresh();
-            //reset moves
+            // reset moves
             m1.pressed = false;
             m2.pressed = false;
         }
-        napms(15); 
+        napms(15);
     }
 
-    endwin(); //end ncurses 
+    endwin(); // end ncurses
     std::cout << "Game ended - both players hit a wall." << std::endl;
 }

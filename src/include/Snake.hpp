@@ -6,6 +6,8 @@
 #include "Point.hpp"
 #include <algorithm>
 #include <variant>
+#include <boost/signals2/signal.hpp>
+#include "Game.hpp"
 
 using SnakeBody = std::variant<SnakeList, SnakeVector>;
 class Snake
@@ -14,6 +16,43 @@ public:
     Snake(SnakeBody snake_body) : snake_body_var_(std::move(snake_body)), last_direction_(DIRECTION::RIGHT) {};
 
     // rule of zero
+
+    // Access to snake elements
+    std::vector<Point> get_snake_points()
+    {
+        std::vector<Point> snake_points = std::visit([](auto &sb)
+                                                     { return sb.get_snake_points(); }, snake_body_var_);
+        return snake_points;
+    }
+
+    const Point get_snake_head()
+    {
+        std::vector<Point> snake_points = get_snake_points();
+        return snake_points[0];
+    }
+
+    bool contains_point(const Point &p)
+    {
+        return std::visit([p](auto &sb)
+                          { return sb.contains_point(p); }, snake_body_var_);
+    }
+
+    // Snake move
+    void move(const DIRECTION &dir, struct Fruit &fruit, int W, int H, boost::signals2::signal<void()> &wall_sig, boost::signals2::signal<void()> &tail_sig, boost::signals2::signal<void()> &fruit_sig)
+    {
+        DIRECTION next_dir = determine_next_dir(dir);
+        Point next_head_position = determine_next_point(get_snake_head(), next_dir);
+        check_wall_collision(W, H, wall_sig);
+        check_tail_collision(next_head_position, tail_sig);
+        check_fruit_hit(fruit, next_head_position, fruit_sig);
+        std::visit([next_head_position](auto &sb)
+                   { sb.insert(next_head_position); }, snake_body_var_);
+        last_direction_ = next_dir;
+    }
+
+private:
+    SnakeBody snake_body_var_;
+    DIRECTION last_direction_;
 
     // Determining directions
     bool is_opposite_dir(const DIRECTION &dir) const
@@ -62,67 +101,32 @@ public:
 
     // Collision handling
 
-    // to do: check collision with itself
-
-    // to do: check collision with wall
-
-    bool check_fruit_hit(Point next_head_position, struct Fruit *fruit)
+    // to do
+    void check_tail_collision(Point p, boost::signals2::signal<void()> &tail_sig)
     {
-        if (next_head_position.x == fruit->pos_x && next_head_position.y == fruit->pos_y)
-        {
-            return true;
-        }
-        return false;
+        // check if the next point is contained in snake body (except tail)
     }
 
-    void handle_fruit(bool hit_fruit, struct Fruit *fruit)
+    void check_wall_collision(int W, int H, boost::signals2::signal<void()> &wall_sig)
     {
-        if (!hit_fruit)
+        Point pos_snake_head = get_snake_head();
+        if (pos_snake_head.x >= W - 1 || pos_snake_head.y >= H - 1 || pos_snake_head.x <= 0 || pos_snake_head.y <= 0)
         {
-            std::visit([](auto &sb)
-                       { sb.erase(); }, snake_body_var_);
+            wall_sig();
+        }
+    }
+
+    void check_fruit_hit(struct Fruit &fruit, Point next_head_position, boost::signals2::signal<void()> &fruit_sig)
+    {
+        if (next_head_position.x == fruit.pos_x && next_head_position.y == fruit.pos_y)
+        {
+            fruit(); // functor call - but there is probably a better solution
+            fruit_sig();
         }
         else
         {
-            (*fruit)(); // functor call - but there is probably a better solution
+            std::visit([](auto &sb)
+                       { sb.erase(); }, snake_body_var_); // snake doesn't grow on next move
         }
     }
-
-    // Access to snake elements
-    std::vector<Point> get_snake_points()
-    {
-        std::vector<Point> snake_points = std::visit([](auto &sb)
-                                                     { return sb.get_snake_points(); }, snake_body_var_);
-        return snake_points;
-    }
-
-    const Point get_snake_head()
-    {
-        std::vector<Point> snake_points = get_snake_points();
-        return snake_points[0];
-    }
-
-    bool contains_point(const Point &p)
-    {
-        return std::visit([p](auto &sb)
-                          { return sb.contains_point(p); }, snake_body_var_);
-    }
-
-    // Snake move
-    bool move(const DIRECTION &dir, struct Fruit *fruit)
-    {
-        DIRECTION next_dir = determine_next_dir(dir);
-        Point snake_head = get_snake_head();
-        Point next_head_position = determine_next_point(snake_head, next_dir);
-        std::visit([next_head_position](auto &sb)
-                   { sb.insert(next_head_position); }, snake_body_var_);
-        bool hit_fruit = check_fruit_hit(next_head_position, fruit);
-        handle_fruit(hit_fruit, fruit);
-        last_direction_ = next_dir;
-        return hit_fruit;
-    }
-
-private:
-    SnakeBody snake_body_var_;
-    DIRECTION last_direction_;
 };

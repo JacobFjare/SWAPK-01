@@ -20,14 +20,13 @@ private:
 
 public:
     Draw() = default;
-  
+
     explicit Draw(int xoff)
-    :offset(xoff)
+        : offset(xoff)
     {
-        
     }
-    
-   void draw(std::vector<Point> snake_points, struct Fruit *fruit, int score)
+
+    void draw(std::vector<Point> snake_points, struct Fruit &fruit, int score)
     {
         // draw walls
         for (auto x = -1; x <= W; x++)
@@ -50,12 +49,11 @@ public:
         }
         // draw fruit
         // just to test - place fruit at 0/0 when it was eaten
-        if (!(fruit->pos_x == 0 && fruit->pos_y == 0))
+        if (!(fruit.pos_x == 0 && fruit.pos_y == 0))
         {
-            int x = fruit->pos_x;
-            int y = fruit->pos_y;
+            int x = fruit.pos_x;
+            int y = fruit.pos_y;
             draw_pos(x + offset, y, "f");
         }
-   
     }
 };
