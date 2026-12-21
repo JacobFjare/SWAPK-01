@@ -15,13 +15,13 @@ enum GAMESTATE
     RUNNING,
     ENDED
 };
-template<int W, int H, int playerCount>
+template<int W, int H, int playerCount, typename keyVersion>
 class Game
 {
 public:
     // Key is hard coded for now, change later so that game works for different playerCounts
     // passing by reference?
-    Game(Snake &snake, struct Fruit *fruit, Draw<W,H> &draw, Key<int, playerCount> &key, Scoreboard &board, int row, int ID)
+    Game(Snake &snake, struct Fruit *fruit, Draw<W,H> &draw, keyVersion &key, Scoreboard &board, int row, int ID)
         : snake_(snake), fruit_(fruit), draw_(draw), key_(key), state_(GAMESTATE::RUNNING), board_(board), row_(row),current_player_id_(ID) {};
 
     // Copy constructor
@@ -145,7 +145,7 @@ private:
     Snake &snake_;
     struct Fruit *fruit_;
     Draw<W,H> &draw_;
-    Key<int, 1> &key_; // hard coded for now, change later
+    keyVersion &key_; // hard coded for now, change later
     GAMESTATE state_;
     Scoreboard &board_;
     int row_ = 19; //row offset initial

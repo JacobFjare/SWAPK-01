@@ -32,7 +32,7 @@ int main()
     boost::signals2::signal<bool(), AliveStatus> GameAlive;
    
     // init key
-    Key<int, 1> key;
+    
 
     // init screen
     initscr(); /* starts curses mode */
@@ -40,7 +40,7 @@ int main()
     curs_set(0);
 
     // Init drawer
-    Draw<20, 20> drawer(20);
+    Draw<20, 20> drawer(0);
 
     // Init snake
     std::deque<Point> snakeBody;      // because deque has push_front()
@@ -65,9 +65,8 @@ int main()
     //score board
     Scoreboard board(scoreboardNames);
     // Init and start the game
-<<<<<<< HEAD
     //uses height from build script
-    key<int,1> key;
+    Key<int,1> key;
     Key<int,2> key2;
     struct Fruit fruit2;
     fruit2.pos_x = 10;
@@ -75,24 +74,18 @@ int main()
     Snake snake2(snakeBody);
     Draw<20, 20> drawer2(26);
 
-    Game<width,height,playerCount> game(snake, &fruit, drawer, key, board, height + 3, 1);
-    Game<width,height,playerCount> game2(snake2, &fruit2, drawer2, key2, board, height + 3, 2);
+    Game<width,height,playerCount, Key<int,1>> game(snake, &fruit, drawer, key, board, height + 3, 1);
+    Game<width,height,playerCount, Key<int,2>> game2(snake2, &fruit2, drawer2, key2, board, height + 3, 2);
     
     //boost signal connection
     GameAlive.connect([&game]() { return game.game_alive(); });
     GameAlive.connect([&game2]() { return game2.game_alive(); });
 
-=======
-    //uses height from build script)
-    //testing...
-    
-    Game game(snake, &fruit, drawer, key, board, height + 3, 1);
->>>>>>> feature/draw-multi
     game.init_map();
     game2.init_map();
     nodelay(stdscr, TRUE);
     keypad(stdscr, TRUE);
-    while(1)
+    while(GameAlive())
     {
         KEYPOS m;
         if(game.game_alive())

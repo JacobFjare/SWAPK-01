@@ -21,14 +21,6 @@ private:
 
 public:
     Draw() = default;
-<<<<<<< HEAD
-    
-    
-    void draw(const std::deque<Point> &snake_body, struct Fruit *fruit, int score)
-    {
-        //do to remove erase and refresh outside from draw class 
-        erase();
-=======
     explicit Draw(int xoff)
     :offset(xoff)
     {
@@ -37,7 +29,6 @@ public:
     
     void draw(const std::deque<Point> &snake_body, struct Fruit *fruit, int score)
     {
->>>>>>> feature/draw-multi
         // draw walls
         for (auto x = -1; x <= W; x++)
         {
@@ -63,11 +54,7 @@ public:
             int y = fruit->pos_y;
             draw_pos(x + offset, y, "f");
         }
-<<<<<<< HEAD
-       
-=======
         
->>>>>>> feature/draw-multi
 
    
     }
