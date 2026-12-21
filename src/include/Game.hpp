@@ -53,6 +53,7 @@ public:
             */
             // move snake
             DIRECTION next_dir = m.pressed ? m.dir : DIRECTION::NO;
+            flushinp();
             ate_fruit = snake_.move(next_dir, fruit_);
             //game controls erase and refresh
             erase();
