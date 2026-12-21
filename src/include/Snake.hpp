@@ -28,6 +28,7 @@ public:
     {
         DIRECTION nextDir = last_direction_;
         if (!dir == DIRECTION::NO && !is_opposite_dir(dir)) 
+         {
             nextDir = dir;
         }
         return nextDir;

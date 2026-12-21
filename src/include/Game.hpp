@@ -53,10 +53,10 @@ public:
             */
             // move snake
             DIRECTION next_dir = m.pressed ? m.dir : DIRECTION::NO;
-            flushinp();
+            //flushinp();
             ate_fruit = snake_.move(next_dir, fruit_);
             //game controls erase and refresh
-            erase();
+           // erase();
 
             // redraw map
             draw_.draw(snake_.get_snake_body(), fruit_, 0);
@@ -68,13 +68,11 @@ public:
             if (check_wall_collision(snake_.get_snake_head()))
             {
                 state_ = GAMESTATE::ENDED;
-                delay_output(1000); // so you have the chance to see that you hit the wall
-                endwin();
+               // so you have the chance to see that you hit the wall
+               
             }
-
-            delay_output(1000);
-            //refresh terminal
-            refresh();
+         
+           
         }
 
         // to do: use the map to display game ended
@@ -82,13 +80,7 @@ public:
     };
     bool game_alive()
     {
-        if(GAMESTATE::RUNNING)
-        {
-            return true;
-        }else
-        {
-            return false;
-        }
+        return state_ == GAMESTATE::RUNNING;
     }
     bool check_wall_collision(const Point &pos_snake_head)
     {
