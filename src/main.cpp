@@ -40,7 +40,7 @@ int main()
     curs_set(0);
 
     // Init drawer
-    Draw<20, 20> drawer;
+    Draw<20, 20> drawer(20);
 
     // Init snake
     std::deque<Point> snakeBody;      // because deque has push_front()
@@ -65,6 +65,7 @@ int main()
     //score board
     Scoreboard board(scoreboardNames);
     // Init and start the game
+<<<<<<< HEAD
     //uses height from build script
     key<int,1> key;
     Key<int,2> key2;
@@ -81,6 +82,12 @@ int main()
     GameAlive.connect([&game]() { return game.game_alive(); });
     GameAlive.connect([&game2]() { return game2.game_alive(); });
 
+=======
+    //uses height from build script)
+    //testing...
+    
+    Game game(snake, &fruit, drawer, key, board, height + 3, 1);
+>>>>>>> feature/draw-multi
     game.init_map();
     game2.init_map();
     nodelay(stdscr, TRUE);
