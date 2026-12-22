@@ -40,13 +40,13 @@ public:
             draw_pos(W + offset, y, "##");
         }
         // draw snake
-        // draw head
-        draw_pos((snake_points[0]).x + offset, (snake_points[0]).y, "A");
         // draw body
         for (int i = 1; i < snake_points.size(); ++i)
         {
             draw_pos((snake_points[i]).x + offset, (snake_points[i]).y, "*");
         }
+        // draw head
+        draw_pos((snake_points[0]).x + offset, (snake_points[0]).y, "A");
         // draw fruit
         // just to test - place fruit at 0/0 when it was eaten
         if (!(fruit.pos_x == 0 && fruit.pos_y == 0))
