@@ -53,6 +53,8 @@ public:
             // move snake
             DIRECTION next_dir = m.pressed ? m.dir : DIRECTION::NO;
             ate_fruit = snake_.move(next_dir, fruit_);
+            //game controls erase and refresh
+            erase();
 
             // redraw map
             draw_.draw(snake_.get_snake_body(), fruit_, 0);
@@ -69,6 +71,8 @@ public:
             }
 
             delay_output(1000);
+            //refresh terminal
+            refresh();
         }
 
         // to do: use the map to display game ended

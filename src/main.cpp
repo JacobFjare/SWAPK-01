@@ -20,7 +20,7 @@ int main()
     curs_set(0);
 
     // Init drawer
-    Draw<20, 20> drawer;
+    Draw<20, 20> drawer(20);
 
     // Init snake
     std::deque<Point> snakeBody;      // because deque has push_front()
@@ -45,7 +45,9 @@ int main()
     //score board
     Scoreboard board(scoreboardNames);
     // Init and start the game
-    //uses height from build script
+    //uses height from build script)
+    //testing...
+    
     Game game(snake, &fruit, drawer, key, board, height + 3, 1);
     game.init_map();
     game.run();
