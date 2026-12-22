@@ -71,12 +71,7 @@ public:
                // so you have the chance to see that you hit the wall
                
             }
-         
-           
         }
-
-        // to do: use the map to display game ended
-        std::cout << "Game ended - you hit a wall." << std::endl;
     };
     bool game_alive()
     {

@@ -41,18 +41,10 @@ private:
 public:
     Key() = default;
 
-    KEYPOS KeySTM()
+    
+    KEYPOS KeySTM(int ch) const
     {
         KEYPOS pos{NO,NONE,false};
-        //nodelay(stdscr, TRUE); // non blocking
-        keypad(stdscr, TRUE);  //normally special keys turned off. now on.
-        int ch = getch();      // returns an integer corresponding to the key pressed
-        if (ch == ERR)
-        { // something went wrong
-            pos.pressed = false;
-            return pos; // no move request
-        }
-        flushinp();
         pos.playerID = NONE; // initial default. gets overridden if needed
         if constexpr(Count_ == WASD)         // constxpr 
             {

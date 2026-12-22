@@ -85,52 +85,41 @@ int main()
 
     game.init_map();
     game2.init_map();
-    //nodelay(stdscr, TRUE);
-    keypad(stdscr, TRUE);
+    nodelay(stdscr, TRUE); 
+    keypad(stdscr, TRUE);  //normally special keys turned off. now on.
     using clk = std::chrono::steady_clock;
-    auto last = clk::now();
-    double ms = 0.0;
-    constexpr double GameSpeed = 1000.0;
+    constexpr auto ms = std::chrono::milliseconds(1000);
+    auto tick = clk::now() + ms;
+
+
+    KEYPOS m1{NO, PlayerONE, false};
+    KEYPOS m2{NO, PlayerTWO, false};
     while (GameAlive())
     {
-        auto now = clk::now();
-        ms += std::chrono::duration<double, std::milli>(now - last).count();
-        last = now;
        
-        KEYPOS m1 = game.game_alive() ? key.KeySTM() : KEYPOS{NO, PlayerONE, false};
-        KEYPOS m2 = game2.game_alive() ? key2.KeySTM() : KEYPOS{NO, PlayerTWO, false};
-        /*
-        if(game.game_alive())
+        int ch;
+        while ((ch = getch()) != ERR)
         {
-            m = key.KeySTM();
-            game.run(m);
+            if (KEYPOS k = key.KeySTM(ch); k.pressed)
+                m1 = k;
+            if (KEYPOS k = key2.KeySTM(ch); k.pressed)
+                m2 = k;
         }
-        
-       
-        delay_output(1000);
-        if(game2.game_alive())
-        {
-            m = key2.KeySTM();
-            game2.run(m);
-        }
-            */
-        if (ms >= GameSpeed)
-        {
-            ms -= GameSpeed;
-            erase();
-           if(game2.game_alive())
-            game2.run(m2);
-           if(game.game_alive())
-            game.run(m1);
-         refresh();
 
+        if (clk::now() >= tick)
+        {
+            tick += ms;
+            erase();
+            game.run(m1);
+            game2.run(m2);
+            refresh();
+            //reset moves
+            m1.pressed = false;
+            m2.pressed = false;
         }
-        //
-       // delay_output(1000);
-        // refresh terminal
-         napms(15);
+        napms(15); 
     }
-   
-    //endwin();
-    // game.run();
-};
+
+    endwin(); //end ncurses 
+    std::cout << "Game ended - both players hit a wall." << std::endl;
+}
