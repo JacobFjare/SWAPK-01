@@ -6,10 +6,14 @@
 #include "include/Fruit.hpp"
 #include <boost/signals2.hpp>
 #include <chrono>
+#include "include/SnakeList.hpp"
+#include "include/SnakeVector.hpp"
+#include "include/Point.hpp"
 #include "config.hpp"
 #include "iostream"
 #include <string>
 #include <vector>
+
 struct AliveStatus
 {
     using result_type = bool;
@@ -42,12 +46,21 @@ int main()
     // Init drawer
     Draw<20, 20> drawer(0);
 
-    // Init snake
-    std::deque<Point> snakeBody;      // because deque has push_front()
-    snakeBody.push_back(Point{5, 5}); // head
-    snakeBody.push_back(Point{4, 5});
-    snakeBody.push_back(Point{3, 5}); // tail
-    Snake snake(snakeBody);
+    // Init snake - as list
+    /*SnakeList snake_list;
+    snake_list.push_front(Point{5, 5});
+    snake_list.push_front(Point{4, 5});
+    snake_list.push_front(Point{3, 5});
+    Snake snake(std::move(snake_list));*/
+    // snake list is move-only
+
+    // Init snake - as vector
+    SnakeVector snake_vector(10); // to do: add possibility to resize
+    snake_vector.push_back(Point{5, 5});
+    snake_vector.push_back(Point{4, 5});
+    snake_vector.push_back(Point{3, 5});
+    Snake snake(snake_vector);
+    // snake vector is copyable
 
     // Init fruit
     // Draw::Point fruit_point{10, 8};
