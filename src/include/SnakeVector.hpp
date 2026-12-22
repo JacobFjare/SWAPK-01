@@ -142,7 +142,6 @@ public:
         }
         front = (front + 1) % capacity;
     }
-
     // The following methods are very similar for SnakeList and SnakeVector as the iterators cannot be used
     // with std::visit (requires same return type for all variants)
     bool contains_point(const Point &fruit_point)
@@ -153,6 +152,16 @@ public:
             return true;
         }
         return false;
+    }
+
+    // to do: simplify
+    bool contains_except_tail(const Point &point)
+    {
+        bool contained = contains_point(point);
+        int last_item = (back == 0) ? capacity - 1 : back - 1;
+        Point tail = buffer[last_item];
+        bool is_tail = (tail.x == point.x && tail.y == tail.y);
+        return (contained && !is_tail);
     }
 
     std::vector<Point> get_snake_points()
