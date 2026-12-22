@@ -42,7 +42,7 @@ public:
         }
         // draw snake
         // draw head
-        draw_pos((snake_points[0]).x, (snake_points[0]).y, "A");
+        draw_pos((snake_points[0]).x + offset, (snake_points[0]).y, "A");
         // draw body
         for (int i = 1; i < snake_points.size(); ++i)
         {
