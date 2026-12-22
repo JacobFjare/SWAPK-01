@@ -211,6 +211,20 @@ public:
         return false;
     }
 
+    // to do: simplify
+    bool contains_except_tail(const Point &point)
+    {
+        bool contained = contains_point(point);
+        Node *curr = first;
+        while (curr->get_next() != last)
+        {
+            curr = curr->get_next();
+        }
+        Point tail = curr->get_element();
+        bool is_tail = (tail.x == point.x && tail.y == tail.y);
+        return (contained && !is_tail);
+    }
+
     std::vector<Point> get_snake_points()
     {
         std::vector<Point> snake_points;

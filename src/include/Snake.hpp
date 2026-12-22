@@ -100,11 +100,14 @@ private:
     }
 
     // Collision handling
-
-    // to do
     void check_tail_collision(Point p, boost::signals2::signal<void()> &tail_sig)
     {
         // check if the next point is contained in snake body (except tail)
+        if (std::visit([p](auto &sb)
+                       { return sb.contains_except_tail(p); }, snake_body_var_))
+        {
+            tail_sig();
+        }
     }
 
     void check_wall_collision(int W, int H, boost::signals2::signal<void()> &wall_sig)

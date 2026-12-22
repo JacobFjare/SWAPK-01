@@ -64,9 +64,9 @@ int main()
     snake_vector.push_back(Point{3, 5});
     snake_vector.push_back(Point{4, 5});
     snake_vector.push_back(Point{5, 5});
+    // snake vector is copyable
     Snake snake(snake_vector);
     Snake snake2(snake_vector);
-    // snake vector is copyable
 
     // Init fruit
     struct Fruit fruit;
@@ -139,5 +139,7 @@ int main()
     }
 
     endwin(); // end ncurses
-    std::cout << "Game ended - both players hit a wall." << std::endl;
+
+    // to do: fetch reasons (wall vs. tail collision) and print for each player?
+    std::cout << "Game ended - both players either hit a wall or the snake tail." << std::endl;
 }

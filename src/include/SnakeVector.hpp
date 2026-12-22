@@ -154,6 +154,16 @@ public:
         return false;
     }
 
+    // to do: simplify
+    bool contains_except_tail(const Point &point)
+    {
+        bool contained = contains_point(point);
+        int last_item = (back == 0) ? capacity - 1 : back - 1;
+        Point tail = buffer[last_item];
+        bool is_tail = (tail.x == point.x && tail.y == tail.y);
+        return (contained && !is_tail);
+    }
+
     std::vector<Point> get_snake_points()
     {
         std::vector<Point> snake_points;
