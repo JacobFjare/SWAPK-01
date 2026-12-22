@@ -4,7 +4,6 @@
 #include "Key.hpp"
 #include "Fruit.hpp"
 #include "scoreboard.hpp"
-#include <iostream>
 #include <boost/signals2/signal.hpp>
 #include <csignal>
 
@@ -41,7 +40,12 @@ public:
     // Key is hard coded for now, change later so that game works for different playerCounts
     // passing by reference?
     Game(Snake &snake, struct Fruit &fruit, Draw<W, H> &draw, keyVersion &key, Scoreboard &board, int row, int ID)
-        : snake_(snake), fruit_(fruit), draw_(draw), key_(key), board_(board), row_(row), current_player_id_(ID) {};
+        : snake_(snake), fruit_(fruit), draw_(draw), key_(key), board_(board), row_(row), current_player_id_(ID), state_(GAMESTATE::RUNNING)
+    {
+        wall_sig.connect(handle_wall_collision);
+        tail_sig.connect(handle_tail_collision);
+        fruit_sig.connect(handle_fruit_collision);
+    };
 
     // Copy constructor
     // Assignment operator
@@ -54,53 +58,40 @@ public:
 
     void run(KEYPOS m)
     {
-        // init signals for collision handling
-        boost::signals2::signal<void()> wall_sig;
-        wall_sig.connect(handle_wall_collision);
-
-        boost::signals2::signal<void()> tail_sig;
-        tail_sig.connect(handle_tail_collision);
-
-        boost::signals2::signal<void()> fruit_sig;
-        fruit_sig.connect(handle_fruit_collision);
-
-        while (!wall_collision && !tail_collision) // CHECK
+        // check if fruit needs to be replaced
+        if (fruit_collision) // CHECK - seems to be true on game start
         {
-            // check if fruit needs to be replaced
-            if (fruit_collision) // CHECK - seems to be true on game start
-            {
-                // SO FAR WORKS WITH 1 GAME CLASS FOR EACH PLAYER.
-                board_.add_point(current_player_id_);
-                fruit_.set_fruit_position(snake_.get_snake_points(), W);
-                fruit_collision = 0;
-            };
+            // SO FAR WORKS WITH 1 GAME CLASS FOR EACH PLAYER.
+            board_.add_point(current_player_id_);
+            fruit_.set_fruit_position(snake_.get_snake_points(), W);
+            fruit_collision = 0;
+        };
 
-            // poll new keys
-            /*
-            struct KEYPOS m;
-            m = key_.KeySTM();
-            */
-            // move snake
-            DIRECTION next_dir = m.pressed ? m.dir : DIRECTION::NO;
-            // flushinp();
-            //  CHECK: tail signal doesn't work yet
-            snake_.move(next_dir, fruit_, W, H, wall_sig, tail_sig, fruit_sig); // to do: make loop terminate immediately when collision occured
-            // game controls erase and refresh
-            // erase();
+        // move snake
+        DIRECTION next_dir = m.pressed ? m.dir : DIRECTION::NO;
 
-            // redraw map
-            draw_.draw(snake_.get_snake_points(), fruit_, 0);
+        // flushinp();
+        //  CHECK: tail signal doesn't work yet
+        snake_.move(next_dir, fruit_, W, H, wall_sig, tail_sig, fruit_sig); // to do: make loop terminate immediately when collision occured
 
-            // scoreboard
-            board_.update_score(row_);
-
-            // delay_output(250);
+        if (wall_collision || tail_collision)
+        {
+            state_ = GAMESTATE::ENDED;
+            wall_collision = 0;
+            tail_collision = 0;
+            return;
         }
 
-        // endwin();
+        // game controls erase and refresh
+        // erase();
 
-        wall_collision = 0;
-        tail_collision = 0;
+        // redraw map
+        draw_.draw(snake_.get_snake_points(), fruit_, 0);
+
+        // scoreboard
+        board_.update_score(row_);
+
+        // delay_output(250);
 
         // to do: use the map to display game ended
         // std::cout << "Game ended - you hit a wall." << std::endl;
@@ -108,7 +99,7 @@ public:
 
     bool game_alive()
     {
-        return (!wall_collision && !tail_collision); // or use GAMESTATE?
+        return state_ == GAMESTATE::RUNNING;
     }
 
 private:
@@ -119,4 +110,8 @@ private:
     Scoreboard &board_;
     int row_ = 19; // row offset initial
     int current_player_id_ = 1;
+    boost::signals2::signal<void()> wall_sig;
+    boost::signals2::signal<void()> tail_sig;
+    boost::signals2::signal<void()> fruit_sig;
+    GAMESTATE state_;
 };

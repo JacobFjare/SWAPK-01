@@ -67,8 +67,8 @@ private:
     DIRECTION determine_next_dir(const DIRECTION &dir)
     {
         DIRECTION nextDir = last_direction_;
-        if (!dir == DIRECTION::NO && !is_opposite_dir(dir)) 
-         {
+        if (!dir == DIRECTION::NO && !is_opposite_dir(dir))
+        {
             nextDir = dir;
         }
         return nextDir;
