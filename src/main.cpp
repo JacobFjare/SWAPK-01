@@ -44,7 +44,7 @@ int main()
     curs_set(0);
 
     // Init drawer
-    Draw<20, 20> drawer(0);
+    Draw<20, 20> drawer(0); // no offset
 
     // Init snake - as list
     /*SnakeList snake_list;
@@ -63,7 +63,6 @@ int main()
     // snake vector is copyable
 
     // Init fruit
-    // Draw::Point fruit_point{10, 8};
     struct Fruit fruit;
     fruit.pos_x = 10;
     fruit.pos_y = 10;
@@ -85,19 +84,19 @@ int main()
     fruit2.pos_x = 10;
     fruit2.pos_y = 10;
     Snake snake2(snake_vector);
-    Draw<20, 20> drawer2(26);
+    Draw<20, 20> drawer2(26); // offset = 26
 
     Game<width, height, playerCount, Key<int, 1>> game(snake, fruit, drawer, key, board, height + 3, 1);
-    // Game<width, height, playerCount, Key<int, 2>> game2(snake2, fruit2, drawer2, key2, board, height + 3, 2);
+    Game<width, height, playerCount, Key<int, 2>> game2(snake2, fruit2, drawer2, key2, board, height + 3, 2);
 
     // boost signal connection
     GameAlive.connect([&game]()
                       { return game.game_alive(); });
-    /* GameAlive.connect([&game2]()
-                      { return game2.game_alive(); }); */
+    GameAlive.connect([&game2]()
+                      { return game2.game_alive(); });
 
     game.init_map();
-    // game2.init_map();
+    game2.init_map();
     nodelay(stdscr, TRUE);
     keypad(stdscr, TRUE); // normally special keys turned off. now on.
     using clk = std::chrono::steady_clock;
@@ -105,8 +104,8 @@ int main()
     auto tick = clk::now() + ms;
 
     KEYPOS m1{NO, PlayerONE, false};
+    KEYPOS m2{NO, PlayerTWO, false};
 
-    // KEYPOS m2{NO, PlayerTWO, false};
     while (GameAlive())
     {
 
@@ -115,20 +114,20 @@ int main()
         {
             if (KEYPOS k = key.KeySTM(ch); k.pressed)
                 m1 = k;
-            /*if (KEYPOS k = key2.KeySTM(ch); k.pressed)
-                m2 = k;*/
+            if (KEYPOS k = key2.KeySTM(ch); k.pressed)
+                m2 = k;
         }
 
         if (clk::now() >= tick)
         {
             tick += ms;
             erase();
-            game.run(m1);
-            // game2.run(m2);
+            game.update(m1);
+            game2.update(m2);
             refresh();
             // reset moves
             m1.pressed = false;
-            // m2.pressed = false;
+            m2.pressed = false;
         }
         napms(15);
     }
