@@ -84,7 +84,7 @@ int main()
     struct Fruit fruit2;
     fruit2.pos_x = 10;
     fruit2.pos_y = 10;
-    Snake snake2(snakeBody);
+    Snake snake2(snake_vector);
     Draw<20, 20> drawer2(26);
 
     Game<width, height, playerCount, Key<int, 1>> game(snake, &fruit, drawer, key, board, height + 3, 1);
