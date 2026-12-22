@@ -4,6 +4,8 @@
 #include "include/Snake.hpp"
 #include "include/scoreboard.hpp"
 #include "include/Fruit.hpp"
+#include <boost/signals2.hpp>
+#include <chrono>
 #include "include/SnakeList.hpp"
 #include "include/SnakeVector.hpp"
 #include "include/Point.hpp"
@@ -11,12 +13,30 @@
 #include "iostream"
 #include <string>
 #include <vector>
-#include <fstream>
 
+struct AliveStatus
+{
+    using result_type = bool;
+
+    template <typename itinput>
+    bool operator()(itinput first, itinput last) const
+    {
+        for (auto it = first; it != last; ++it)
+        {
+            if (*it)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+};
 int main()
 {
+    // boost stuff
+    boost::signals2::signal<bool(), AliveStatus> GameAlive;
+
     // init key
-    Key<int, 1> key;
 
     // init screen
     initscr(); /* starts curses mode */
@@ -24,7 +44,7 @@ int main()
     curs_set(0);
 
     // Init drawer
-    Draw<20, 20> drawer(20);
+    Draw<20, 20> drawer(0);
 
     // Init snake - as list
     /*SnakeList snake_list;
@@ -58,10 +78,61 @@ int main()
     // score board
     Scoreboard board(scoreboardNames);
     // Init and start the game
-    //uses height from build script)
-    //testing...
-    
-    Game game(snake, &fruit, drawer, key, board, height + 3, 1);
+    // uses height from build script
+    Key<int, 1> key;
+    Key<int, 2> key2;
+    struct Fruit fruit2;
+    fruit2.pos_x = 10;
+    fruit2.pos_y = 10;
+    Snake snake2(snake_vector);
+    Draw<20, 20> drawer2(26);
+
+    Game<width, height, playerCount, Key<int, 1>> game(snake, &fruit, drawer, key, board, height + 3, 1);
+    Game<width, height, playerCount, Key<int, 2>> game2(snake2, &fruit2, drawer2, key2, board, height + 3, 2);
+
+    // boost signal connection
+    GameAlive.connect([&game]()
+                      { return game.game_alive(); });
+    GameAlive.connect([&game2]()
+                      { return game2.game_alive(); });
+
     game.init_map();
-    game.run();
-};
+    game2.init_map();
+    nodelay(stdscr, TRUE); 
+    keypad(stdscr, TRUE);  //normally special keys turned off. now on.
+    using clk = std::chrono::steady_clock;
+    constexpr auto ms = std::chrono::milliseconds(1000);
+    auto tick = clk::now() + ms;
+
+
+    KEYPOS m1{NO, PlayerONE, false};
+    KEYPOS m2{NO, PlayerTWO, false};
+    while (GameAlive())
+    {
+       
+        int ch;
+        while ((ch = getch()) != ERR)
+        {
+            if (KEYPOS k = key.KeySTM(ch); k.pressed)
+                m1 = k;
+            if (KEYPOS k = key2.KeySTM(ch); k.pressed)
+                m2 = k;
+        }
+
+        if (clk::now() >= tick)
+        {
+            tick += ms;
+            erase();
+            game.run(m1);
+            game2.run(m2);
+            refresh();
+            //reset moves
+            m1.pressed = false;
+            m2.pressed = false;
+        }
+        napms(15); 
+    }
+
+    endwin(); //end ncurses 
+    std::cout << "Game ended - both players hit a wall." << std::endl;
+}

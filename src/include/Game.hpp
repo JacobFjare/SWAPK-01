@@ -14,14 +14,14 @@ enum GAMESTATE
     RUNNING,
     ENDED
 };
-template <int W, int H>
+template<int W, int H, int playerCount, typename keyVersion>
 class Game
 {
 public:
     // Key is hard coded for now, change later so that game works for different playerCounts
     // passing by reference?
-    Game(Snake &snake, struct Fruit *fruit, Draw<W, H> &draw, Key<int, 1> &key, Scoreboard &board, int row, int ID)
-        : snake_(snake), fruit_(fruit), draw_(draw), key_(key), state_(GAMESTATE::RUNNING), board_(board), row_(row), current_player_id_(ID) {};
+    Game(Snake &snake, struct Fruit *fruit, Draw<W,H> &draw, keyVersion &key, Scoreboard &board, int row, int ID)
+        : snake_(snake), fruit_(fruit), draw_(draw), key_(key), state_(GAMESTATE::RUNNING), board_(board), row_(row),current_player_id_(ID) {};
 
     // Copy constructor
     // Assignment operator
@@ -32,9 +32,9 @@ public:
         board_.update_score(row_);
     }
 
-    void run()
+    void run(KEYPOS m)
     {
-        while (!(state_ == GAMESTATE::ENDED))
+        if (!(state_ == GAMESTATE::ENDED))
         {
             // check if fruit needs to be replaced
             static bool ate_fruit = false;
@@ -46,14 +46,16 @@ public:
             };
 
             // poll new keys
+            /*
             struct KEYPOS m;
             m = key_.KeySTM();
-
+            */
             // move snake
             DIRECTION next_dir = m.pressed ? m.dir : DIRECTION::NO;
+            //flushinp();
             ate_fruit = snake_.move(next_dir, fruit_);
             //game controls erase and refresh
-            erase();
+           // erase();
 
             // redraw map
             draw_.draw(snake_.get_snake_points(), fruit_, 0);
@@ -65,20 +67,17 @@ public:
             if (check_wall_collision(snake_.get_snake_head()))
             {
                 state_ = GAMESTATE::ENDED;
-                delay_output(1000); // so you have the chance to see that you hit the wall
-                endwin();
+               // so you have the chance to see that you hit the wall
+               
             }
-
-            delay_output(1000);
-            //refresh terminal
-            refresh();
         }
-
-        // to do: use the map to display game ended
-        std::cout << "Game ended - you hit a wall." << std::endl;
     };
-
-    // should the snake do that itself?
+  
+    bool game_alive()
+    {
+        return state_ == GAMESTATE::RUNNING;
+    }
+  
     bool check_wall_collision(const Point &pos_snake_head)
     {
         bool wall_collision = false;
@@ -126,8 +125,8 @@ public:
 private:
     Snake &snake_;
     struct Fruit *fruit_;
-    Draw<W, H> &draw_;
-    Key<int, 1> &key_; // hard coded for now, change later
+    Draw<W,H> &draw_;
+    keyVersion &key_; // hard coded for now, change later
     GAMESTATE state_;
     Scoreboard &board_;
     int row_ = 19; // row offset initial
