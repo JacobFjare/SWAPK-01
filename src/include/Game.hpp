@@ -5,6 +5,7 @@
 #include "Fruit.hpp"
 #include "scoreboard.hpp"
 #include <boost/signals2/signal.hpp>
+#include <utility>
 
 enum GAMESTATE
 {
@@ -12,14 +13,14 @@ enum GAMESTATE
     ENDED
 };
 
-template <int W, int H, int playerCount, typename keyVersion>
+template <int W, int H, int playerCount>
 class Game
 {
 public:
     // Key is hard coded for now, change later so that game works for different playerCounts
     // passing by reference?
-    Game(Snake &snake, struct Fruit &fruit, Draw<W, H> &draw, keyVersion &key, Scoreboard &board, int row, int ID)
-        : snake_(snake), fruit_(fruit), draw_(draw), key_(key), board_(board), row_(row), current_player_id_(ID), state_(GAMESTATE::RUNNING)
+    Game(SnakeBody start_body, Draw<W, H> &draw, Scoreboard &board, int row, int ID)
+        : snake_(std::move(start_body)), fruit_({10, 10}), draw_(draw), board_(board), row_(row), current_player_id_(ID), state_(GAMESTATE::RUNNING)
     {
         wall_sig.connect([this]
                          { wall_collision = true; });
@@ -78,10 +79,9 @@ public:
     }
 
 private:
-    Snake &snake_;
-    struct Fruit &fruit_;
+    Snake snake_;
+    Fruit fruit_;
     Draw<W, H> &draw_;
-    keyVersion &key_;
     Scoreboard &board_;
     int row_ = 19; // row offset initial
     int current_player_id_ = 1;
