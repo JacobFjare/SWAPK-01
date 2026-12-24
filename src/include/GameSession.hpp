@@ -89,17 +89,10 @@ public:
             games.emplace_back(snake_vector, drawer, board, i * (width + 6), height + 3, i + 1);
         }
 
-        auto& game = games[0];
-        auto& game2 = games[1];
-
-        // boost signal connection
-        GameAlive.connect([&game]()
-                        { return game.game_alive(); });
-        GameAlive.connect([&game2]()
-                        { return game2.game_alive(); });
-
         for (auto& game : games) {
             game.init_map();
+            // boost signal connection
+            GameAlive.connect([&game] {return game.game_alive();});
         }
     
         nodelay(stdscr, TRUE);
