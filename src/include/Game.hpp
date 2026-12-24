@@ -19,8 +19,8 @@ class Game
 public:
     // Key is hard coded for now, change later so that game works for different playerCounts
     // passing by reference?
-    Game(SnakeBody start_body, Draw<W, H> &draw, Scoreboard &board, int row, int ID)
-        : snake_(std::move(start_body)), fruit_({10, 10}), draw_(draw), board_(board), row_(row), current_player_id_(ID), state_(GAMESTATE::RUNNING)
+    Game(SnakeBody start_body, Draw<W, H> &draw, Scoreboard &board, int board_offset, int row, int ID)
+        : snake_(std::move(start_body)), fruit_({10, 10}), draw_(draw), board_(board), board_offset_(board_offset), row_(row), current_player_id_(ID), state_(GAMESTATE::RUNNING)
     {
         wall_sig.connect([this]
                          { wall_collision = true; });
@@ -35,7 +35,7 @@ public:
 
     void init_map()
     {
-        draw_.draw(snake_.get_snake_points(), fruit_, 0);
+        draw_.draw(snake_.get_snake_points(), fruit_, board_offset_);
         board_.update_score(row_);
     }
 
@@ -67,7 +67,7 @@ public:
         }
 
         // redraw map
-        draw_.draw(snake_.get_snake_points(), fruit_, 0);
+        draw_.draw(snake_.get_snake_points(), fruit_, board_offset_);
 
         // scoreboard
         board_.update_score(row_);
@@ -83,6 +83,7 @@ private:
     Fruit fruit_;
     Draw<W, H> &draw_;
     Scoreboard &board_;
+    int board_offset_;
     int row_ = 19; // row offset initial
     int current_player_id_ = 1;
     boost::signals2::signal<void()> wall_sig;
