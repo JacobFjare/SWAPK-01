@@ -14,6 +14,8 @@
 #include "iostream"
 #include <string>
 #include <vector>
+#include <deque>
+#include <array> 
 #include "../config.hpp"
 
 struct AliveStatus
@@ -37,8 +39,8 @@ struct AliveStatus
 class GameSession
 {
 public:
-        void run() {
-                // boost stuff
+    void run() {
+        // boost stuff
         boost::signals2::signal<bool(), AliveStatus> GameAlive;
 
         // init screen
@@ -47,8 +49,7 @@ public:
         curs_set(0);
 
         // Init drawer
-        Draw<20, 20> drawer(0);   // no offset
-        Draw<20, 20> drawer2(26); // offset = 26
+        Draw<width, height> drawer;   // no offset
 
         // Init snake - as list
         /*SnakeList snake_list;
@@ -58,30 +59,13 @@ public:
         Snake snake(std::move(snake_list));*/
         // snake list is move-only
 
-        /*SnakeList snake_list2;
-        snake_list2.push_front(Point{3, 5});
-        snake_list2.push_front(Point{4, 5});
-        snake_list2.push_front(Point{5, 5});
-        Snake snake2(std::move(snake_list2));*/
-
-        // Init snake - as vector
+        // Init snakebody - as vector
+        // snake vector is copyable
         SnakeVector snake_vector(10); // to do: add possibility to resize
         snake_vector.push_back(Point{3, 5});
         snake_vector.push_back(Point{4, 5});
         snake_vector.push_back(Point{5, 5});
-        // snake vector is copyable
-        Snake snake(snake_vector);
-        Snake snake2(snake_vector);
-
-        // Init fruit
-        struct Fruit fruit;
-        fruit.pos_x = 10;
-        fruit.pos_y = 10;
-
-        struct Fruit fruit2;
-        fruit2.pos_x = 10;
-        fruit2.pos_y = 10;
-
+        
         // get the names from the build.sh
         std::vector<std::string> scoreboardNames;
         for (int i = 0; i < playerCount; i++)
@@ -92,14 +76,21 @@ public:
 
         // score board
         Scoreboard board(scoreboardNames);
+
         // Init and start the game
-        // uses height from build script
+        // uses height and widht from build script
         Key<int, 1> key;
         Key<int, 2> key2;
 
-        
-        Game<width, height, playerCount, Key<int, 1>> game(snake, fruit, drawer, key, board, height + 3, 1);
-        Game<width, height, playerCount, Key<int, 2>> game2(snake2, fruit2, drawer2, key2, board, height + 3, 2);
+        using GameType = Game<width, height, playerCount>;
+        std::deque<GameType> games;
+
+        for(int i = 0 ; i < playerCount; i++){
+            games.emplace_back(snake_vector, drawer, board, i * (width + 6), height + 3, i + 1);
+        }
+
+        auto& game = games[0];
+        auto& game2 = games[1];
 
         // boost signal connection
         GameAlive.connect([&game]()
@@ -107,16 +98,17 @@ public:
         GameAlive.connect([&game2]()
                         { return game2.game_alive(); });
 
-        game.init_map();
-        game2.init_map();
+        for (auto& game : games) {
+            game.init_map();
+        }
+    
         nodelay(stdscr, TRUE);
         keypad(stdscr, TRUE); // normally special keys turned off. now on.
         using clk = std::chrono::steady_clock;
         constexpr auto ms = std::chrono::milliseconds(1000);
         auto tick = clk::now() + ms;
 
-        KEYPOS m1{NO, PlayerONE, false};
-        KEYPOS m2{NO, PlayerTWO, false};
+        std::array<KEYPOS, playerCount> pending_moves{};
 
         while (GameAlive())
         {
@@ -124,22 +116,25 @@ public:
             int ch;
             while ((ch = getch()) != ERR)
             {
-                if (KEYPOS k = key.KeySTM(ch); k.pressed)
-                    m1 = k;
-                if (KEYPOS k = key2.KeySTM(ch); k.pressed)
-                    m2 = k;
+                if (KEYPOS k = key.KeySTM(ch); k.pressed && k.playerID >= 1 && k.playerID <= playerCount) {
+                    pending_moves[k.playerID - 1] = k;
+                }
+                if (KEYPOS k = key2.KeySTM(ch); k.pressed && k.playerID >= 1 && k.playerID <= playerCount) {
+                    pending_moves[k.playerID - 1] = k;
+                }
             }
 
             if (clk::now() >= tick)
             {
                 tick += ms;
                 erase();
-                game.update(m1);
-                game2.update(m2);
+
+                for(int i = 0; i < playerCount; ++i){
+                    games[i].update(pending_moves[i]);
+                    pending_moves[i].pressed = false;
+                }
+
                 refresh();
-                // reset moves
-                m1.pressed = false;
-                m2.pressed = false;
             }
             napms(15);
         }
