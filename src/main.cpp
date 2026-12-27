@@ -84,7 +84,18 @@ int main()
         // build sh playerNames gets extracted here
         scoreboardNames.emplace_back(::playerNames[i]);
     }
-
+    /* 
+    A Note on scoreboard and usage of shared pointer.
+    An idea was to showcase usage of shared pointer for the scoreboard.
+    One would make it from main using std::make_shared
+    auto board = std::make_shared<Scoreboard>(scoreboard_instances);
+    Game classes (1-4 instances) would then have this passed.
+    In each game class it would store std::shared_ptr<Scoreboard> board; 
+    This would then increment the shared pointer for each game class - i.e. 1 - 2 - 3 and decrement again 3 - 2 - 1 etc.
+    In reality game classes and scoreboard's lifetime is exactly the same because game classes are not destroyed during game play.
+    Therefore there is not sense to use shared pointer but the above guidelines is an example of what needs to be modified in game class and main.
+     
+    */
     // score board
     Scoreboard board(scoreboardNames);
     // Init and start the game
