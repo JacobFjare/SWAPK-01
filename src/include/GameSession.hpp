@@ -17,6 +17,7 @@
 #include "Point.hpp"
 #include "SnakeVector.hpp"
 #include "scoreboard.hpp"
+#include "StatsResource.hpp"
 
 struct AliveStatus
 {
@@ -42,31 +43,6 @@ public:
     void run()
     {
 
-        // Create starting snake body
-
-        /*The snake body can be initialized as a list (SnakeList) or as a circular buffer (SnakeVector).
-        The snake body is then passed to the object of class Snake which stores it in a std::variant<SnakeList, SnakeVector>*/
-        // Init snake - as list
-        /*SnakeList snake_list;
-        snake_list.push_front(Point{3, 5});
-        snake_list.push_front(Point{4, 5});
-        snake_list.push_front(Point{5, 5});
-        Snake snake(std::move(snake_list));*/
-        // snake list is move-only
-
-        /*SnakeList starting_body;
-        starting_body.push_front(Point{3, 5});
-        starting_body.push_front(Point{4, 5});
-        starting_body.push_front(Point{5, 5});*/
-        // Snake snake(std::move(starting_body));
-
-        // Init snakebody - as vector
-        // snake vector is copyable
-        /*SnakeVector starting_body(10); // to do: add possibility to resize
-        starting_body.push_back(Point{3, 5});
-        starting_body.push_back(Point{4, 5});
-        starting_body.push_back(Point{5, 5});*/
-
         // Create shared Renderer and Scoreboard
 
         Draw<width, height> renderer;
@@ -90,6 +66,10 @@ public:
        Therefore there is not sense to use shared pointer but the above guidelines is an example of what needs to be modified in game class and main.
 
        */
+
+        // custom resource that is passed to the snake body implementations to log memory (de)allocation
+        StatsResource stats(std::string("logFile.txt"));
+
         // Construct game instances
 
         using GameType = Game<width, height, playerCount>;
@@ -110,13 +90,14 @@ public:
 
         for (int i = 0; i < playerCount; i++)
         {
-            SnakeList starting_body;
+            // the snake list has only one owner and is moved to the game instance...
+            SnakeList starting_body(stats);
             starting_body.push_front(Point{3, 5});
             starting_body.push_front(Point{4, 5});
             starting_body.push_front(Point{5, 5});
             games.emplace_back(std::move(starting_body), renderer, scoreboard, i * (width + 6), height + 3, i + 1);
 
-            // for the vector
+            // ...while the snake vector is copied for each game instance
             // games.emplace_back(starting_body, renderer, scoreboard, i * (width + 6), height + 3, i + 1);
         }
 

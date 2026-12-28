@@ -1,7 +1,9 @@
 #pragma once
 #include "Point.hpp"
+#include "StatsResource.hpp"
 #include <iterator>
 #include <algorithm>
+#include <memory_resource>
 
 // node class
 class Node
@@ -80,8 +82,7 @@ private:
 class SnakeList
 {
 public:
-    // to do: pass allocator / memory resource
-    SnakeList() : first(new Node()), last(new Node()), count(0)
+    explicit SnakeList(StatsResource &sr) : list_alloc(&sr), first(list_alloc.new_object<Node>()), last(list_alloc.new_object<Node>()), count(0)
     {
         first->set_next(last);
     }
@@ -90,8 +91,8 @@ public:
     SnakeList(const SnakeList &other) = delete;
     SnakeList &operator=(const SnakeList &other) = delete;
 
-    // move constructor + move assignment
-    SnakeList(SnakeList &&other) noexcept : first(other.first), last(other.last), count(other.count)
+    // move constructor + move assignment - to do: think about allocator
+    SnakeList(SnakeList &&other) noexcept : list_alloc(other.list_alloc), first(other.first), last(other.last), count(other.count)
     {
         other.first = nullptr;
         other.last = nullptr;
@@ -163,7 +164,8 @@ public:
         while (curr != nullptr)
         {
             Node *next = curr->get_next();
-            delete curr;
+            // delete curr;
+            list_alloc.delete_object(curr);
             curr = next;
         }
         first = nullptr;
@@ -184,7 +186,8 @@ public:
     void push_front(const Point &p)
     {
         Node *second = first->get_next();
-        Node *to_be_inserted = new Node(p);
+        // Node *to_be_inserted = new Node(p);
+        Node *to_be_inserted = list_alloc.new_object<Node>(p);
         to_be_inserted->set_next(second);
         first->set_next(to_be_inserted);
         ++count;
@@ -195,7 +198,8 @@ public:
         Node *previous = at(count - 1);
         Node *to_be_deleted = at(count);
         previous->set_next(last);
-        delete to_be_deleted;
+        // delete to_be_deleted;
+        list_alloc.delete_object(to_be_deleted);
         --count;
     }
 
@@ -221,7 +225,7 @@ public:
             curr = curr->get_next();
         }
         Point tail = curr->get_element();
-        bool is_tail = (tail.x == point.x && tail.y == tail.y);
+        bool is_tail = (tail.x == point.x && tail.y == point.y);
         return (contained && !is_tail);
     }
 
@@ -233,7 +237,8 @@ public:
     }
 
 private:
-    Node *first; // raw pointer - SnakeList manages lifecycle of nodes
+    std::pmr::polymorphic_allocator<Node> list_alloc; // contains a pointer to a memory resource - delegates allocation, deallocation and equality
+    Node *first;                                      // raw pointer - SnakeList manages lifecycle of nodes
     Node *last;
     int count;
 };

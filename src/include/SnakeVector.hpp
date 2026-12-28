@@ -160,7 +160,7 @@ public:
         bool contained = contains_point(point);
         int last_item = (back == 0) ? capacity - 1 : back - 1;
         Point tail = buffer[last_item];
-        bool is_tail = (tail.x == point.x && tail.y == tail.y);
+        bool is_tail = (tail.x == point.x && tail.y == point.y);
         return (contained && !is_tail);
     }
 
