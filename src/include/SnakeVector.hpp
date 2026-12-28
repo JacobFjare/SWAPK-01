@@ -2,6 +2,7 @@
 #include <vector>
 #include <cstddef>
 #include "Point.hpp"
+#include "StatsResource.hpp"
 
 // bidirectional iterator - required for reverse iterator
 class SnakeVectorIterator
@@ -64,9 +65,15 @@ private:
 class SnakeVector
 {
 public:
-    SnakeVector(int n) : buffer(n), capacity(n), back(0), front(0) {};
+    SnakeVector(StatsResource &sr, int n) : buffer(n, &sr), capacity(n), back(0), front(0) {}
 
-    // rule of zero - SnakeVector doesn't manage memory
+    // copy constructor is required to pass on allocator
+    SnakeVector(const SnakeVector &other) : buffer(other.buffer, other.buffer.get_allocator()), capacity(other.capacity), back(other.back), front(other.front) {}
+    SnakeVector &operator=(const SnakeVector &other) = default;
+
+    // move constructor to avoid unnecessary copies
+    SnakeVector(SnakeVector &&other) = default;
+    SnakeVector &operator=(SnakeVector &&other) = default;
 
     SnakeVectorIterator begin()
     {
@@ -128,10 +135,26 @@ public:
     {
         if (full())
         {
-            // throw error or resize vector (could be interesting for PMR)
+            // resize vector - show allocation in pmr log file
+            grow();
         }
         buffer[back] = p;
         back = (back + 1) % capacity;
+    }
+
+    void grow()
+    {
+        const int size = this->size();
+
+        std::pmr::vector<Point> tmp(capacity * 2, buffer.get_allocator());
+
+        std::copy(begin(), end(), tmp.begin());
+
+        buffer = std::move(tmp); // so that allocator is kept
+
+        front = 0;
+        back = size;
+        capacity *= 2;
     }
 
     void pop_front()
@@ -142,6 +165,7 @@ public:
         }
         front = (front + 1) % capacity;
     }
+
     // The following methods are very similar for SnakeList and SnakeVector as the iterators cannot be used
     // with std::visit (requires same return type for all variants)
     bool contains_point(const Point &fruit_point)
@@ -172,7 +196,7 @@ public:
     }
 
 private:
-    std::vector<Point> buffer;
+    std::pmr::vector<Point> buffer; // does it loose the statsResource when it is copied to member variable?
     int capacity;
     int back;
     int front;

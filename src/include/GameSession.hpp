@@ -69,16 +69,6 @@ public:
 
         // Create starting snake body
 
-        /*The snake body can be initialized as a list (SnakeList) or as a circular buffer (SnakeVector).
-        The snake body is then passed to the object of class Snake which stores it in a std::variant<SnakeList, SnakeVector>*/
-
-        // Init snakebody - as vector
-        // snake vector is copyable
-        /*SnakeVector starting_body(10); // to do: add possibility to resize
-        starting_body.push_back(Point{3, 5});
-        starting_body.push_back(Point{4, 5});
-        starting_body.push_back(Point{5, 5});*/
-
         // custom resource that is passed to the snake body implementations to log memory (de)allocation
         std::ofstream log_stream("logFile.txt");
         StatsResource stats(log_stream);
@@ -89,17 +79,26 @@ public:
         // Deque preserves game addresses when appending new games.
         std::deque<GameType> games;
 
+        /*The snake body can be initialized as a list (SnakeList) or as a circular buffer (SnakeVector).
+        The snake body is then passed to the object of class Snake which stores it in a std::variant<SnakeList, SnakeVector>*/
+        // Init snakebody - as vector
+        // snake vector is copyable
+        SnakeVector starting_body(stats, 4); // to do: add possibility to resize
+        starting_body.push_back(Point{3, 5});
+        starting_body.push_back(Point{4, 5});
+        starting_body.push_back(Point{5, 5});
+
         for (int i = 0; i < playerCount; i++)
         {
             // the snake list has only one owner and is moved to the game instance...
-            SnakeList starting_body(stats);
+            /*SnakeList starting_body(stats);
             starting_body.push_front(Point{3, 5});
             starting_body.push_front(Point{4, 5});
             starting_body.push_front(Point{5, 5});
-            games.emplace_back(std::move(starting_body), renderer, scoreboard, i * (width + 6), height + 3, i + 1);
+            games.emplace_back(std::move(starting_body), renderer, scoreboard, i * (width + 6), height + 3, i + 1);*/
 
             // ...while the snake vector is copied for each game instance
-            // games.emplace_back(starting_body, renderer, scoreboard, i * (width + 6), height + 3, i + 1);
+            games.emplace_back(starting_body, renderer, scoreboard, i * (width + 6), height + 3, i + 1);
         }
 
         // Connect game signals

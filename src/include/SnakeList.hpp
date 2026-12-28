@@ -139,7 +139,6 @@ public:
         return first->get_next() == last;
     }
 
-    // allocator?
     void swap(SnakeList &other) noexcept
     {
         std::swap(first, other.first);
@@ -167,7 +166,6 @@ public:
         while (curr != nullptr)
         {
             Node *next = curr->get_next();
-            // delete curr;
             list_alloc.delete_object(curr);
             curr = next;
         }
