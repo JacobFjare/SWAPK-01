@@ -196,7 +196,7 @@ public:
     }
 
 private:
-    std::pmr::vector<Point> buffer; // does it loose the statsResource when it is copied to member variable?
+    std::pmr::vector<Point> buffer;
     int capacity;
     int back;
     int front;
