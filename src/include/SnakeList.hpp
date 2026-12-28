@@ -105,10 +105,12 @@ public:
         {
             return *this;
         }
-        clear();
-        SnakeList tmp(std::move(other)); // strong guarantee using swap()
-        swap(tmp);
-        return *this;
+
+        assert(list_alloc == other.list_alloc); // if allocators are different, program aborts
+
+        SnakeList tmp(std::move(other)); // tmp now owns nodes of other
+        swap(tmp);                       // tmp now owns previous nodes of this
+        return *this;                    // they are released through destructor
     }
 
     // deleter
@@ -137,6 +139,7 @@ public:
         return first->get_next() == last;
     }
 
+    // allocator?
     void swap(SnakeList &other) noexcept
     {
         std::swap(first, other.first);
@@ -186,7 +189,6 @@ public:
     void push_front(const Point &p)
     {
         Node *second = first->get_next();
-        // Node *to_be_inserted = new Node(p);
         Node *to_be_inserted = list_alloc.new_object<Node>(p);
         to_be_inserted->set_next(second);
         first->set_next(to_be_inserted);
@@ -198,7 +200,6 @@ public:
         Node *previous = at(count - 1);
         Node *to_be_deleted = at(count);
         previous->set_next(last);
-        // delete to_be_deleted;
         list_alloc.delete_object(to_be_deleted);
         --count;
     }

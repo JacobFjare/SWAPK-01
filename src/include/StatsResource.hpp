@@ -9,13 +9,13 @@
 class StatsResource : public std::pmr::memory_resource
 {
 public:
-    StatsResource(const std::string &filename) : parent_(std::pmr::get_default_resource()), log_file(filename) {}
+    StatsResource(std::ostream &log_stream) : parent_(std::pmr::get_default_resource()), log_stream_(log_stream) {}
 
 private:
     std::pmr::memory_resource *parent_;
     int32_t bytesAlloc_{};
     int32_t highWatermarkBytesAlloc_{};
-    std::ofstream log_file;
+    std::ostream &log_stream_;
 
     // allocate memory
     void *do_allocate(size_t bytes, size_t align) override
@@ -28,7 +28,8 @@ private:
         }
 
         // write to log file
-        log_file << "Memory allocated. ";
+        log_stream_ << bytes << " bytes allocated.\n";
+        log_stream_ << "High watermark is: " << highWatermarkBytesAlloc_ << " bytes.\n";
 
         return parent_->allocate(bytes, align);
     }
@@ -38,7 +39,7 @@ private:
         bytesAlloc_ -= bytes;
 
         // write to log file
-        log_file << "Memory de-allocated. ";
+        log_stream_ << bytes << " bytes de-allocated.\n";
 
         return parent_->deallocate(p, bytes, align);
     }

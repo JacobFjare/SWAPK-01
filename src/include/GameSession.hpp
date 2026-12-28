@@ -67,15 +67,6 @@ public:
 
        */
 
-        // custom resource that is passed to the snake body implementations to log memory (de)allocation
-        StatsResource stats(std::string("logFile.txt"));
-
-        // Construct game instances
-
-        using GameType = Game<width, height, playerCount>;
-        // Deque preserves game addresses when appending new games.
-        std::deque<GameType> games;
-
         // Create starting snake body
 
         /*The snake body can be initialized as a list (SnakeList) or as a circular buffer (SnakeVector).
@@ -87,6 +78,16 @@ public:
         starting_body.push_back(Point{3, 5});
         starting_body.push_back(Point{4, 5});
         starting_body.push_back(Point{5, 5});*/
+
+        // custom resource that is passed to the snake body implementations to log memory (de)allocation
+        std::ofstream log_stream("logFile.txt");
+        StatsResource stats(log_stream);
+
+        // Construct game instances
+
+        using GameType = Game<width, height, playerCount>;
+        // Deque preserves game addresses when appending new games.
+        std::deque<GameType> games;
 
         for (int i = 0; i < playerCount; i++)
         {
