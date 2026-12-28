@@ -1,29 +1,29 @@
 #pragma once
 
-#include "Key.hpp"
-#include "Draw.hpp"
-#include "Game.hpp"
-#include "Snake.hpp"
-#include "scoreboard.hpp"
-#include "Fruit.hpp"
-#include <boost/signals2.hpp>
+#include <array>
 #include <chrono>
-#include "SnakeList.hpp"
-#include "SnakeVector.hpp"
-#include "Point.hpp"
-#include "iostream"
+#include <deque>
+#include <iostream>
 #include <string>
 #include <vector>
-#include <deque>
-#include <array> 
+
+#include <boost/signals2.hpp>
+#include <ncurses.h>
+
 #include "../config.hpp"
+#include "Draw.hpp"
+#include "Game.hpp"
+#include "Key.hpp"
+#include "Point.hpp"
+#include "SnakeVector.hpp"
+#include "scoreboard.hpp"
 
 struct AliveStatus
 {
     using result_type = bool;
 
-    template <typename itinput>
-    bool operator()(itinput first, itinput last) const
+    template <typename InputIterator>
+    bool operator()(InputIterator first, InputIterator last) const
     {
         for (auto it = first; it != last; ++it)
         {
@@ -39,17 +39,10 @@ struct AliveStatus
 class GameSession
 {
 public:
-    void run() {
-        // boost stuff
-        boost::signals2::signal<bool(), AliveStatus> GameAlive;
+    void run()
+    {
 
-        // init screen
-        initscr(); /* starts curses mode */
-        noecho();
-        curs_set(0);
-
-        // Init drawer
-        Draw<width, height> drawer;   // no offset
+        // Create starting snake body
 
         // Init snake - as list
         /*SnakeList snake_list;
@@ -61,68 +54,96 @@ public:
 
         // Init snakebody - as vector
         // snake vector is copyable
-        SnakeVector snake_vector(10); // to do: add possibility to resize
-        snake_vector.push_back(Point{3, 5});
-        snake_vector.push_back(Point{4, 5});
-        snake_vector.push_back(Point{5, 5});
-        
-        // get the names from the build.sh
-        std::vector<std::string> scoreboardNames;
+        SnakeVector starting_body(10); // to do: add possibility to resize
+        starting_body.push_back(Point{3, 5});
+        starting_body.push_back(Point{4, 5});
+        starting_body.push_back(Point{5, 5});
+
+        //Create shared Renderer and Scoreboard
+
+        Draw<width, height> renderer;
+
+        std::vector<std::string> player_names;
         for (int i = 0; i < playerCount; i++)
         {
-            // build sh playerNames gets extracted here
-            scoreboardNames.emplace_back(::playerNames[i]);
+            player_names.emplace_back(::playerNames[i]);
         }
 
-        // score board
-        Scoreboard board(scoreboardNames);
+        Scoreboard scoreboard(player_names);
 
-        // Init and start the game
-        // uses height and widht from build script
-        Key<int, 1> key;
-        Key<int, 2> key2;
+        //Construct game instances
 
         using GameType = Game<width, height, playerCount>;
+        // Deque preserves game addresses when appending new games.
         std::deque<GameType> games;
 
-        for(int i = 0 ; i < playerCount; i++){
-            games.emplace_back(snake_vector, drawer, board, i * (width + 6), height + 3, i + 1);
+        for(int i = 0 ; i < playerCount; i++)
+        {
+            games.emplace_back(starting_body, renderer, scoreboard, i * (width + 6), height + 3, i + 1);
         }
 
-        for (auto& game : games) {
-            game.init_map();
-            // boost signal connection
-            GameAlive.connect([&game] {return game.game_alive();});
+        //Connect game signals
+
+        boost::signals2::signal<bool(), AliveStatus> game_alive;
+        
+        for (auto& game : games)
+        {
+            game_alive.connect([&game] {return game.game_alive();});
         }
-    
+
+        //Initialize terminal
+
+        initscr(); /* starts curses mode */
+        noecho();
+        curs_set(0);
         nodelay(stdscr, TRUE);
         keypad(stdscr, TRUE); // normally special keys turned off. now on.
-        using clk = std::chrono::steady_clock;
-        constexpr auto ms = std::chrono::milliseconds(1000);
-        auto tick = clk::now() + ms;
 
+        //Draw initial boards
+
+        for (auto& game : games)
+        {
+            game.init_map();
+        }
+
+        //Initialize input handling
+        
+        Key<int, 1> wasd_input;
+        Key<int, 2> arrow_input;
         std::array<KEYPOS, playerCount> pending_moves{};
 
-        while (GameAlive())
+        //Initialize game clock
+
+        using clock = std::chrono::steady_clock;
+        constexpr auto tick_interval = std::chrono::milliseconds(1000);
+        auto next_tick = clock::now() + tick_interval;
+
+        //Run game loop
+
+        while (game_alive())
         {
 
-            int ch;
-            while ((ch = getch()) != ERR)
+            int key_code;
+            // Keep the most recent input for each player until the next tick.
+            while ((key_code = getch()) != ERR)
             {
-                if (KEYPOS k = key.KeySTM(ch); k.pressed && k.playerID >= 1 && k.playerID <= playerCount) {
+                if (KEYPOS k = wasd_input.KeySTM(key_code); k.pressed && k.playerID >= 1 && k.playerID <= playerCount)
+                {
                     pending_moves[k.playerID - 1] = k;
                 }
-                if (KEYPOS k = key2.KeySTM(ch); k.pressed && k.playerID >= 1 && k.playerID <= playerCount) {
+                if (KEYPOS k = arrow_input.KeySTM(key_code); k.pressed && k.playerID >= 1 && k.playerID <= playerCount)
+                {
                     pending_moves[k.playerID - 1] = k;
                 }
             }
 
-            if (clk::now() >= tick)
+            if (clock::now() >= next_tick)
             {
-                tick += ms;
+                next_tick += tick_interval;
                 erase();
 
-                for(int i = 0; i < playerCount; ++i){
+                for(int i = 0; i < playerCount; ++i)
+                {
                     games[i].update(pending_moves[i]);
                     pending_moves[i].pressed = false;
                 }
@@ -131,6 +152,8 @@ public:
             }
             napms(15);
         }
+
+        //Restore terminal
 
         endwin(); // end ncurses
 

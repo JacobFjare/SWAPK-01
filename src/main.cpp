@@ -2,6 +2,6 @@
 
 int main()
 {
-    GameSession Session;
-    Session.run();
+    GameSession session;
+    session.run();
 }
