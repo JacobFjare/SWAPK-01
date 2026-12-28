@@ -11,8 +11,6 @@ class Draw
 private:
     static constexpr int W_ = W;
     static constexpr int H_ = H;
-    int offset = 0;
-    int score = 0;
     void draw_pos(int x, int y, const char *s)
     {
         mvaddstr(y + 1, (x + 1) * 2, s);
@@ -21,12 +19,7 @@ private:
 public:
     Draw() = default;
 
-    explicit Draw(int xoff)
-        : offset(xoff)
-    {
-    }
-
-    void draw(std::vector<Point> snake_points, struct Fruit &fruit, int score)
+    void draw(std::vector<Point> snake_points, struct Fruit &fruit, int offset) //removed score from here since it was unused, can be added back
     {
         // draw walls
         for (auto x = -1; x <= W; x++)
