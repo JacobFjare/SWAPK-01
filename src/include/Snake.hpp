@@ -1,8 +1,8 @@
 #pragma once
 #include "Draw.hpp"
 #include "Fruit.hpp"
-#include "SnakeList.hpp"
-#include "SnakeVector.hpp"
+#include "SnakeLinkedList.hpp"
+#include "SnakeRingBuffer.hpp"
 #include "Point.hpp"
 #include <algorithm>
 #include <variant>
@@ -10,7 +10,7 @@
 #include "Game.hpp"
 #include <functional>
 
-using SnakeBody = std::variant<SnakeList, SnakeVector>;
+using SnakeBody = std::variant<SnakeLinkedList, SnakeRingBuffer>;
 class Snake
 {
 public:
