@@ -93,7 +93,7 @@ public:
     SnakeList(const SnakeList &other) = delete;
     SnakeList &operator=(const SnakeList &other) = delete;
 
-    // move constructor + move assignment
+    // move constructor: alloc is initialized from other.list_alloc
     SnakeList(SnakeList &&other) noexcept : list_alloc(other.list_alloc), first(other.first), last(other.last), count(other.count)
     {
         other.first = nullptr;
@@ -101,6 +101,7 @@ public:
         other.count = 0;
     }
 
+    // move assignment: both lists keep their allocator
     SnakeList &operator=(SnakeList &&other)
     {
         if (this == &other)
@@ -110,12 +111,13 @@ public:
 
         if (list_alloc == other.list_alloc)
         {
+            // if resource are equal, nodes are taken over
             SnakeList tmp(std::move(other)); // tmp now owns nodes of other
-            swap(tmp);                       // tmp now owns previous nodes of this - destination object keeps its allocator
+            swap(tmp);                       // tmp now owns previous nodes of this
         }
         else
         {
-            // if the allocators are not equal the node pointers cannot be taken over
+            // if the allocators are not equal the node pointers cannot be taken over, points are copied in new nodes
             SnakeList tmp(list_alloc);
             // generic lambda (a const Point& parameter would work as well)
             auto push = [&tmp](const auto &point)

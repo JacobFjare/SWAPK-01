@@ -47,6 +47,6 @@ private:
     // compare equality with another memory resource
     bool do_is_equal(memory_resource const &other) const noexcept override
     {
-        return parent_->is_equal(other); // check this
+        return this == &other; // used by move assignment of snake list
     }
 };
