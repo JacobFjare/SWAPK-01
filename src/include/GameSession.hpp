@@ -70,7 +70,7 @@ public:
         // Create starting snake body
 
         // custom resource that is passed to the snake body implementations to log memory (de)allocation
-        std::ofstream log_stream("logFile.txt");
+        std::ofstream log_stream("logs/logFile.txt");
         StatsResource stats(log_stream);
 
         // Construct game instances
@@ -91,7 +91,7 @@ public:
         for (int i = 0; i < playerCount; i++)
         {
             // the snake list has only one owner and is moved to the game instance...
-            /*SnakeList starting_body(stats);
+            /*SnakeList starting_body(&stats);
             starting_body.push_front(Point{3, 5});
             starting_body.push_front(Point{4, 5});
             starting_body.push_front(Point{5, 5});
