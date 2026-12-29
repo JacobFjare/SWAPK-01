@@ -138,6 +138,7 @@ public:
             // resize vector - show allocation in pmr log file
             grow();
         }
+        // exceptions and evaluation sequence: separate assignment and increase of back in two lines
         buffer[back] = p;
         back = (back + 1) % capacity;
     }
@@ -161,7 +162,8 @@ public:
     {
         if (empty())
         {
-            // throw error - but how should this be handled?
+            // throw by value...
+            throw std::out_of_range("Snake is empty");
         }
         front = (front + 1) % capacity;
     }

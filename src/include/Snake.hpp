@@ -141,7 +141,7 @@ private:
         }
     }
 
-    void check_fruit_hit(struct Fruit &fruit, Point next_head_position, boost::signals2::signal<void()> &fruit_sig)
+    void check_fruit_hit(Fruit &fruit, Point next_head_position, boost::signals2::signal<void()> &fruit_sig)
     {
         if (next_head_position.x == fruit.pos_x && next_head_position.y == fruit.pos_y)
         {
@@ -150,8 +150,16 @@ private:
         }
         else
         {
-            std::visit([](auto &sb)
-                       { sb.erase(); }, snake_body_var_); // snake doesn't grow on next move
+            try
+            {
+                std::visit([](auto &sb)
+                           { sb.erase(); }, snake_body_var_); // snake doesn't grow on next move
+            }
+            //...catch by reference
+            catch (const std::exception &e)
+            {
+                std::cout << e.what() << std::endl;
+            }
         }
     }
 };

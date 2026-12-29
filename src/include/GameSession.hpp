@@ -80,11 +80,11 @@ public:
         // Deque preserves game addresses when appending new games.
         std::deque<GameType> games;
 
-        /*The snake body can be initialized as a list (SnakeList) or as a circular buffer (SnakeVector).
-        The snake body is then passed to the object of class Snake which stores it in a std::variant<SnakeList, SnakeVector>*/
-        // Init snakebody - as vector
-        // snake vector is copyable
-        /*SnakeRingBuffer starting_body(stats, 4); // to do: add possibility to resize
+        /*The snake body can be initialized as a list (SnakeLinkedList) or as a circular buffer (SnakeRingBuffer).
+        The snake body is then passed to the object of class Snake which stores it in a std::variant<SnakeLinkedList, SnakeRingBuffer>*/
+        // Init snakebody - as ring buffer
+        // snake ring buffer is copyable
+        /*SnakeRingBuffer starting_body(stats, 4);
         starting_body.push_back(Point{3, 5});
         starting_body.push_back(Point{4, 5});
         starting_body.push_back(Point{5, 5});*/
