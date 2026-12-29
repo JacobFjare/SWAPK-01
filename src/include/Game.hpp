@@ -22,12 +22,12 @@ public:
     Game(SnakeBody start_body, Draw<W, H> &draw, Scoreboard &board, int board_offset, int row, int ID)
         : snake_(std::move(start_body)), fruit_({10, 10}), draw_(draw), board_(board), board_offset_(board_offset), row_(row), current_player_id_(ID), state_(GAMESTATE::RUNNING)
     {
-        // use std::function for both
-        wall_sig.connect([this]
-                         { wall_collision = true; });
-        tail_sig.connect([this]
-                         { tail_collision = true; });
-        // signal is useful because multiple classes can react to a fruit collision without having to know the game class
+        // snake saves callback methods as std::function<void()> and calls them on collision
+        snake_.set_on_wall_collision([this]
+                                     { wall_collision = true; });
+        snake_.set_on_tail_collision([this]
+                                     { tail_collision = true; });
+        // fruit_sig is passed to snake.move() snake calls it on fruit collision
         fruit_sig.connect([this]
                           { board_.add_point(current_player_id_); });
         fruit_sig.connect([this]()
@@ -50,8 +50,7 @@ public:
 
         // flushinp();
 
-        //  CHECK: tail signal doesn't work yet
-        snake_.move(next_dir, fruit_, W, H, wall_sig, tail_sig, fruit_sig); // to do: make loop terminate immediately when collision occured
+        snake_.move(next_dir, fruit_, W, H, fruit_sig);
 
         if (wall_collision || tail_collision)
         {
@@ -81,8 +80,6 @@ private:
     int board_offset_;
     int row_ = 19; // row offset initial
     int current_player_id_ = 1;
-    boost::signals2::signal<void()> wall_sig;
-    boost::signals2::signal<void()> tail_sig;
     boost::signals2::signal<void()> fruit_sig;
     bool wall_collision = false;
     bool tail_collision = false;
