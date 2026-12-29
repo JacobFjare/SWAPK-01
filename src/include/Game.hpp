@@ -22,12 +22,16 @@ public:
     Game(SnakeBody start_body, Draw<W, H> &draw, Scoreboard &board, int board_offset, int row, int ID)
         : snake_(std::move(start_body)), fruit_({10, 10}), draw_(draw), board_(board), board_offset_(board_offset), row_(row), current_player_id_(ID), state_(GAMESTATE::RUNNING)
     {
+        // use std::function for both
         wall_sig.connect([this]
                          { wall_collision = true; });
         tail_sig.connect([this]
                          { tail_collision = true; });
+        // signal is useful because multiple classes can react to a fruit collision without having to know the game class
         fruit_sig.connect([this]
-                          { fruit_collision = true; });
+                          { board_.add_point(current_player_id_); });
+        fruit_sig.connect([this]()
+                          { fruit_.set_fruit_position(snake_.get_snake_points(), W); });
     };
 
     // Copy constructor
@@ -41,15 +45,6 @@ public:
 
     void update(KEYPOS m)
     {
-        // check if fruit needs to be replaced
-        if (fruit_collision)
-        {
-            // SO FAR WORKS WITH 1 GAME CLASS FOR EACH PLAYER.
-            board_.add_point(current_player_id_);
-            fruit_.set_fruit_position(snake_.get_snake_points(), W);
-            fruit_collision = 0;
-        };
-
         // move snake
         DIRECTION next_dir = m.pressed ? m.dir : DIRECTION::NO;
 
@@ -91,6 +86,5 @@ private:
     boost::signals2::signal<void()> fruit_sig;
     bool wall_collision = false;
     bool tail_collision = false;
-    bool fruit_collision = false;
     GAMESTATE state_;
 };
