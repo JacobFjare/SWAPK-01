@@ -127,7 +127,13 @@ private:
     void check_wall_collision(int W, int H)
     {
         Point pos_snake_head = get_snake_head();
-        if (pos_snake_head.x >= W - 1 || pos_snake_head.y >= H - 1 || pos_snake_head.x <= 0 || pos_snake_head.y <= 0)
+
+        using std::placeholders::_1;
+
+        const bool x_is_wall = std::bind(std::logical_or<bool>(), std::bind(std::greater_equal<int>(), _1, W - 1), std::bind(std::less_equal<int>(), _1, 0))(pos_snake_head.x);
+        const bool y_is_wall = std::bind(std::logical_or<bool>(), std::bind(std::greater_equal<int>(), _1, H - 1), std::bind(std::less_equal<int>(), _1, 0))(pos_snake_head.y);
+
+        if (x_is_wall || y_is_wall)
         {
             // sets collision state in the game class
             if (on_wall_collision_)

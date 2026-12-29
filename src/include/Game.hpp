@@ -27,15 +27,13 @@ public:
                                      { wall_collision = true; });
         snake_.set_on_tail_collision([this]
                                      { tail_collision = true; });
-        // fruit_sig is passed to snake.move() snake calls it on fruit collision
+        // bind fruit_signal and slots, snake performs signaling on fruit collision
+        // useful, because multiple callback functions can be connected
         fruit_sig.connect([this]
                           { board_.add_point(current_player_id_); });
         fruit_sig.connect([this]()
                           { fruit_.set_fruit_position(snake_.get_snake_points(), W); });
     };
-
-    // Copy constructor
-    // Assignment operator
 
     void init_map()
     {
