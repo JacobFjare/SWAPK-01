@@ -14,6 +14,13 @@ Then start the container::
 docker run --rm -it snake
 ```
 
+To save the memory (de)allocation logs locally, start the container from the project root with:
+
+```bash
+docker run --rm -it -v "$(pwd)/src/logs:/project/src/logs" snake
+```
+After running the game inside the container, the log is available at `src/logs/logFile.txt`.
+
 This opens a Bash shell in the project's `src` directory.
 
 ## Play the game and try different settings

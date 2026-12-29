@@ -1,7 +1,9 @@
 #pragma once
 #include "Point.hpp"
+#include "StatsResource.hpp"
 #include <iterator>
 #include <algorithm>
+#include <memory_resource>
 
 // node class
 class Node
@@ -80,8 +82,9 @@ private:
 class SnakeList
 {
 public:
-    // to do: pass allocator / memory resource
-    SnakeList() : first(new Node()), last(new Node()), count(0)
+    using allocator_type = std::pmr::polymorphic_allocator<Node>;
+
+    explicit SnakeList(allocator_type alloc = {}) : list_alloc(alloc), first(list_alloc.new_object<Node>()), last(list_alloc.new_object<Node>()), count(0)
     {
         first->set_next(last);
     }
@@ -90,23 +93,39 @@ public:
     SnakeList(const SnakeList &other) = delete;
     SnakeList &operator=(const SnakeList &other) = delete;
 
-    // move constructor + move assignment
-    SnakeList(SnakeList &&other) noexcept : first(other.first), last(other.last), count(other.count)
+    // move constructor: alloc is initialized from other.list_alloc
+    SnakeList(SnakeList &&other) noexcept : list_alloc(other.list_alloc), first(other.first), last(other.last), count(other.count)
     {
         other.first = nullptr;
         other.last = nullptr;
         other.count = 0;
     }
 
-    SnakeList &operator=(SnakeList &&other) noexcept
+    // move assignment: both lists keep their allocator
+    SnakeList &operator=(SnakeList &&other)
     {
         if (this == &other)
         {
             return *this;
         }
-        clear();
-        SnakeList tmp(std::move(other)); // strong guarantee using swap()
-        swap(tmp);
+
+        if (list_alloc == other.list_alloc)
+        {
+            // if resource are equal, nodes are taken over
+            SnakeList tmp(std::move(other)); // tmp now owns nodes of other
+            swap(tmp);                       // tmp now owns previous nodes of this
+        }
+        else
+        {
+            // if the allocators are not equal the node pointers cannot be taken over, points are copied in new nodes
+            SnakeList tmp(list_alloc);
+            // generic lambda (a const Point& parameter would work as well)
+            auto push = [&tmp](const auto &point)
+            { tmp.push_back(point); };
+            std::for_each(other.begin(), other.end(), push);
+            swap(tmp);
+        }
+
         return *this;
     }
 
@@ -163,7 +182,7 @@ public:
         while (curr != nullptr)
         {
             Node *next = curr->get_next();
-            delete curr;
+            list_alloc.delete_object(curr);
             curr = next;
         }
         first = nullptr;
@@ -184,10 +203,22 @@ public:
     void push_front(const Point &p)
     {
         Node *second = first->get_next();
-        Node *to_be_inserted = new Node(p);
+        Node *to_be_inserted = list_alloc.new_object<Node>(p); // allocates memory, constructs object in-place
         to_be_inserted->set_next(second);
         first->set_next(to_be_inserted);
         ++count;
+    }
+
+    void push_back(const Point &p)
+    {
+        Node *curr = first;
+        while (curr != last)
+        {
+            curr = curr->get_next();
+        }
+        Node n(p);
+        curr->set_next(&n);
+        n.set_next(last);
     }
 
     void pop_back()
@@ -195,7 +226,7 @@ public:
         Node *previous = at(count - 1);
         Node *to_be_deleted = at(count);
         previous->set_next(last);
-        delete to_be_deleted;
+        list_alloc.delete_object(to_be_deleted); // deallocates memory
         --count;
     }
 
@@ -203,15 +234,10 @@ public:
     // with std::visit (requires same return type for all variants)
     bool contains_point(const Point &fruit_point)
     {
-        if (std::any_of(begin(), end(), [fruit_point](Point p)
-                        { return p.x == fruit_point.x && p.y == fruit_point.y; }))
-        {
-            return true;
-        }
-        return false;
+        return std::any_of(begin(), end(), [fruit_point](const Point &p)
+                           { return p.x == fruit_point.x && p.y == fruit_point.y; });
     }
 
-    // to do: simplify
     bool contains_except_tail(const Point &point)
     {
         bool contained = contains_point(point);
@@ -221,7 +247,7 @@ public:
             curr = curr->get_next();
         }
         Point tail = curr->get_element();
-        bool is_tail = (tail.x == point.x && tail.y == tail.y);
+        bool is_tail = (tail.x == point.x && tail.y == point.y);
         return (contained && !is_tail);
     }
 
@@ -233,7 +259,8 @@ public:
     }
 
 private:
-    Node *first; // raw pointer - SnakeList manages lifecycle of nodes
+    allocator_type list_alloc; // contains a pointer to a memory resource - delegates allocation, deallocation and equality
+    Node *first;               // raw pointer - SnakeList manages lifecycle of nodes
     Node *last;
     int count;
 };

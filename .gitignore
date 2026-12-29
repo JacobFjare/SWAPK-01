@@ -6,3 +6,6 @@ app
 /src/config.hpp
 /config.hpp
 /src/build-local.sh
+/src/logFile.txt
+src/logs/*
+!src/logs/.gitkeep
