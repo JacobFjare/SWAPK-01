@@ -9,18 +9,18 @@
 class Node
 {
 public:
-    Node() : next(nullptr) {} // first and last node don't hold points
+    Node() : next_(nullptr) {} // first and last node don't hold points
 
-    Node(const Point &point) : data(point), next(nullptr) {}
+    Node(const Point &point) : data(point), next_(nullptr) {}
 
-    void set_next(Node *_next)
+    void set_next(Node *next)
     {
-        next = _next;
+        next_ = next;
     }
 
     Node *get_next()
     {
-        return next;
+        return next_;
     }
 
     Point &get_element()
@@ -29,7 +29,7 @@ public:
     }
 
 private:
-    Node *next;
+    Node *next_;
     Point data;
 };
 
@@ -88,6 +88,8 @@ public:
     {
         first->set_next(last);
     }
+
+    // Rule of five
 
     // copy constructor + copy assignment (delete) - snake list can only have one owner
     SnakeLinkedList(const SnakeLinkedList &other) = delete;

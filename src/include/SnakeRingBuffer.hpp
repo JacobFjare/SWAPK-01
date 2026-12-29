@@ -151,7 +151,7 @@ public:
 
         std::copy(begin(), end(), tmp.begin());
 
-        buffer = std::move(tmp); // so that allocator is kept
+        buffer = std::move(tmp); // memory for previous buffer is de-allocated
 
         front = 0;
         back = size;

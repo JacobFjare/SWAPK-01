@@ -16,10 +16,9 @@ struct Fruit
     }
 
     // if called with no arguments - fruit will "disappear"
-    // to do: think of a better way then to set x and y to 0
     void operator()()
     {
-        // changes the position
+        // is recognized by Draw as not visible - this could have been solved in a better way, but works for now.
         pos_x = 0;
         pos_y = 0;
     };

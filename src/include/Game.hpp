@@ -17,8 +17,6 @@ template <int W, int H, int playerCount>
 class Game
 {
 public:
-    // Key is hard coded for now, change later so that game works for different playerCounts
-    // passing by reference?
     Game(SnakeBody start_body, Draw<W, H> &draw, Scoreboard &board, int board_offset, int row, int ID)
         : snake_(std::move(start_body)), fruit_({10, 10}), draw_(draw), board_(board), board_offset_(board_offset), row_(row), current_player_id_(ID), state_(GAMESTATE::RUNNING)
     {
