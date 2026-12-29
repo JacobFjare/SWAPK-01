@@ -15,7 +15,7 @@ private:
     std::pmr::memory_resource *parent_;
     int32_t bytesAlloc_{};
     int32_t highWatermarkBytesAlloc_{};
-    std::ostream &log_stream_;
+    std::ostream &log_stream_; // to write to log file
 
     // allocate memory
     void *do_allocate(size_t bytes, size_t align) override

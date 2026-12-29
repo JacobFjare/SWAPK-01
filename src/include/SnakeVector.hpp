@@ -67,7 +67,7 @@ class SnakeVector
 public:
     SnakeVector(StatsResource &sr, int n) : buffer(n, &sr), capacity(n), back(0), front(0) {}
 
-    // copy constructor is required to pass on allocator
+    // copy constructor: pass allocator of other - otherwise default memory resource would be used
     SnakeVector(const SnakeVector &other) : buffer(other.buffer, other.buffer.get_allocator()), capacity(other.capacity), back(other.back), front(other.front) {}
     SnakeVector &operator=(const SnakeVector &other) = default;
 
@@ -170,15 +170,10 @@ public:
     // with std::visit (requires same return type for all variants)
     bool contains_point(const Point &fruit_point)
     {
-        if (std::any_of(rbegin(), rend(), [fruit_point](Point p)
-                        { return p.x == fruit_point.x && p.y == fruit_point.y; }))
-        {
-            return true;
-        }
-        return false;
+        return std::any_of(rbegin(), rend(), [fruit_point](const Point &p)
+                           { return p.x == fruit_point.x && p.y == fruit_point.y; });
     }
 
-    // to do: simplify
     bool contains_except_tail(const Point &point)
     {
         bool contained = contains_point(point);
