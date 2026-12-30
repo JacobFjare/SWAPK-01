@@ -5,7 +5,7 @@
 #include "StatsResource.hpp"
 
 // bidirectional iterator - required for reverse iterator
-class SnakeVectorIterator
+class SnakeBufferIterator
 {
 public:
     typedef std::ptrdiff_t difference_type;
@@ -14,40 +14,40 @@ public:
     typedef Point &reference;
     typedef std::bidirectional_iterator_tag iterator_category;
 
-    SnakeVectorIterator(Point *buffer, int position, int capacity) : buffer_(buffer), position_(position), capacity_(capacity) {}
+    SnakeBufferIterator(Point *buffer, int position, int capacity) : buffer_(buffer), position_(position), capacity_(capacity) {}
 
-    SnakeVectorIterator &operator++()
+    SnakeBufferIterator &operator++()
     {
         position_ = (position_ + 1) % capacity_;
         return *this;
     }
 
-    SnakeVectorIterator operator++(int)
+    SnakeBufferIterator operator++(int)
     {
-        SnakeVectorIterator tmp(*this);
+        SnakeBufferIterator tmp(*this);
         ++(*this);
         return tmp;
     }
 
-    bool operator==(const SnakeVectorIterator &other) const
+    bool operator==(const SnakeBufferIterator &other) const
     {
         return position_ == other.position_;
     }
 
-    bool operator!=(const SnakeVectorIterator &other) const
+    bool operator!=(const SnakeBufferIterator &other) const
     {
         return !(*this == other);
     }
 
-    SnakeVectorIterator &operator--()
+    SnakeBufferIterator &operator--()
     {
         position_ = (position_ == 0) ? capacity_ - 1 : position_ - 1;
         return *this;
     }
 
-    SnakeVectorIterator operator--(int)
+    SnakeBufferIterator operator--(int)
     {
-        SnakeVectorIterator tmp(*this);
+        SnakeBufferIterator tmp(*this);
         --(*this);
         return tmp;
     }
@@ -62,29 +62,29 @@ private:
     int position_;
     int capacity_;
 };
-class SnakeVector
+class SnakeRingBuffer
 {
 public:
-    SnakeVector(StatsResource &sr, int n) : buffer(n, &sr), capacity(n), back(0), front(0) {}
+    SnakeRingBuffer(StatsResource &sr, int n) : buffer(n, &sr), capacity(n), back(0), front(0) {}
 
     // copy constructor: pass allocator of other - otherwise default memory resource would be used
-    SnakeVector(const SnakeVector &other) : buffer(other.buffer, other.buffer.get_allocator()), capacity(other.capacity), back(other.back), front(other.front) {}
-    SnakeVector &operator=(const SnakeVector &other) = default;
+    SnakeRingBuffer(const SnakeRingBuffer &other) : buffer(other.buffer, other.buffer.get_allocator()), capacity(other.capacity), back(other.back), front(other.front) {}
+    SnakeRingBuffer &operator=(const SnakeRingBuffer &other) = default;
 
     // move constructor to avoid unnecessary copies
-    SnakeVector(SnakeVector &&other) = default;
-    SnakeVector &operator=(SnakeVector &&other) = default;
+    SnakeRingBuffer(SnakeRingBuffer &&other) = default;
+    SnakeRingBuffer &operator=(SnakeRingBuffer &&other) = default;
 
-    SnakeVectorIterator begin()
+    SnakeBufferIterator begin()
     {
         Point *begin = &buffer[0];
-        return SnakeVectorIterator(begin, front, capacity);
+        return SnakeBufferIterator(begin, front, capacity);
     }
 
-    SnakeVectorIterator end()
+    SnakeBufferIterator end()
     {
         Point *begin = &buffer[0];
-        return SnakeVectorIterator(begin, back, capacity);
+        return SnakeBufferIterator(begin, back, capacity);
     }
 
     // iterator adapters - to be able to iterate from head to tail
@@ -138,6 +138,7 @@ public:
             // resize vector - show allocation in pmr log file
             grow();
         }
+        // exceptions and evaluation sequence: separate assignment and increase of back in two lines
         buffer[back] = p;
         back = (back + 1) % capacity;
     }
@@ -150,7 +151,7 @@ public:
 
         std::copy(begin(), end(), tmp.begin());
 
-        buffer = std::move(tmp); // so that allocator is kept
+        buffer = std::move(tmp); // memory for previous buffer is de-allocated
 
         front = 0;
         back = size;
@@ -161,7 +162,8 @@ public:
     {
         if (empty())
         {
-            // throw error - but how should this be handled?
+            // throw by value...
+            throw std::out_of_range("Snake is empty");
         }
         front = (front + 1) % capacity;
     }

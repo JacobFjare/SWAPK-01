@@ -1,15 +1,16 @@
 #pragma once
 #include "Draw.hpp"
 #include "Fruit.hpp"
-#include "SnakeList.hpp"
-#include "SnakeVector.hpp"
+#include "SnakeLinkedList.hpp"
+#include "SnakeRingBuffer.hpp"
 #include "Point.hpp"
 #include <algorithm>
 #include <variant>
 #include <boost/signals2/signal.hpp>
 #include "Game.hpp"
+#include <functional>
 
-using SnakeBody = std::variant<SnakeList, SnakeVector>;
+using SnakeBody = std::variant<SnakeLinkedList, SnakeRingBuffer>;
 class Snake
 {
 public:
@@ -37,13 +38,24 @@ public:
                           { return sb.contains_point(p); }, snake_body_var_);
     }
 
+    // Callback methods
+    void set_on_wall_collision(std::function<void()> cb)
+    {
+        on_wall_collision_ = std::move(cb);
+    }
+
+    void set_on_tail_collision(std::function<void()> cb)
+    {
+        on_tail_collision_ = std::move(cb);
+    }
+
     // Snake move
-    void move(const DIRECTION &dir, struct Fruit &fruit, int W, int H, boost::signals2::signal<void()> &wall_sig, boost::signals2::signal<void()> &tail_sig, boost::signals2::signal<void()> &fruit_sig)
+    void move(const DIRECTION &dir, struct Fruit &fruit, int W, int H, boost::signals2::signal<void()> &fruit_sig)
     {
         DIRECTION next_dir = determine_next_dir(dir);
         Point next_head_position = determine_next_point(get_snake_head(), next_dir);
-        check_wall_collision(W, H, wall_sig);
-        check_tail_collision(next_head_position, tail_sig);
+        check_wall_collision(W, H);
+        check_tail_collision(next_head_position);
         check_fruit_hit(fruit, next_head_position, fruit_sig);
         std::visit([next_head_position](auto &sb)
                    { sb.insert(next_head_position); }, snake_body_var_);
@@ -53,6 +65,8 @@ public:
 private:
     SnakeBody snake_body_var_;
     DIRECTION last_direction_;
+    std::function<void()> on_wall_collision_;
+    std::function<void()> on_tail_collision_;
 
     // Determining directions
     bool is_opposite_dir(const DIRECTION &dir) const
@@ -100,36 +114,52 @@ private:
     }
 
     // Collision handling
-    void check_tail_collision(Point p, boost::signals2::signal<void()> &tail_sig)
+    void check_tail_collision(Point p)
     {
-        // check if the next point is contained in snake body (except tail)
         if (std::visit([p](auto &sb)
                        { return sb.contains_except_tail(p); }, snake_body_var_))
         {
-            tail_sig();
+            if (on_tail_collision_)
+                on_tail_collision_();
         }
     }
 
-    void check_wall_collision(int W, int H, boost::signals2::signal<void()> &wall_sig)
+    void check_wall_collision(int W, int H)
     {
         Point pos_snake_head = get_snake_head();
-        if (pos_snake_head.x >= W - 1 || pos_snake_head.y >= H - 1 || pos_snake_head.x <= 0 || pos_snake_head.y <= 0)
+
+        using std::placeholders::_1;
+
+        const bool x_is_wall = std::bind(std::logical_or<bool>(), std::bind(std::greater_equal<int>(), _1, W - 1), std::bind(std::less_equal<int>(), _1, 0))(pos_snake_head.x);
+        const bool y_is_wall = std::bind(std::logical_or<bool>(), std::bind(std::greater_equal<int>(), _1, H - 1), std::bind(std::less_equal<int>(), _1, 0))(pos_snake_head.y);
+
+        if (x_is_wall || y_is_wall)
         {
-            wall_sig();
+            // sets collision state in the game class
+            if (on_wall_collision_)
+                on_wall_collision_();
         }
     }
 
-    void check_fruit_hit(struct Fruit &fruit, Point next_head_position, boost::signals2::signal<void()> &fruit_sig)
+    void check_fruit_hit(Fruit &fruit, Point next_head_position, boost::signals2::signal<void()> &fruit_sig)
     {
         if (next_head_position.x == fruit.pos_x && next_head_position.y == fruit.pos_y)
         {
-            fruit(); // functor call - but there is probably a better solution
+            fruit(); // functor call
             fruit_sig();
         }
         else
         {
-            std::visit([](auto &sb)
-                       { sb.erase(); }, snake_body_var_); // snake doesn't grow on next move
+            try
+            {
+                std::visit([](auto &sb)
+                           { sb.erase(); }, snake_body_var_); // snake doesn't grow on next move
+            }
+            //...catch by reference
+            catch (const std::exception &e)
+            {
+                std::cout << e.what() << std::endl;
+            }
         }
     }
 };

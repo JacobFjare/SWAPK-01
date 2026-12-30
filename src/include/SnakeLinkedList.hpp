@@ -9,18 +9,18 @@
 class Node
 {
 public:
-    Node() : next(nullptr) {} // first and last node don't hold points
+    Node() : next_(nullptr) {} // first and last node don't hold points
 
-    Node(const Point &point) : data(point), next(nullptr) {}
+    Node(const Point &point) : data(point), next_(nullptr) {}
 
-    void set_next(Node *_next)
+    void set_next(Node *next)
     {
-        next = _next;
+        next_ = next;
     }
 
     Node *get_next()
     {
-        return next;
+        return next_;
     }
 
     Point &get_element()
@@ -29,7 +29,7 @@ public:
     }
 
 private:
-    Node *next;
+    Node *next_;
     Point data;
 };
 
@@ -79,22 +79,24 @@ private:
 };
 
 // linked list container for node elements containing the points
-class SnakeList
+class SnakeLinkedList
 {
 public:
     using allocator_type = std::pmr::polymorphic_allocator<Node>;
 
-    explicit SnakeList(allocator_type alloc = {}) : list_alloc(alloc), first(list_alloc.new_object<Node>()), last(list_alloc.new_object<Node>()), count(0)
+    explicit SnakeLinkedList(allocator_type alloc = {}) : list_alloc(alloc), first(list_alloc.new_object<Node>()), last(list_alloc.new_object<Node>()), count(0)
     {
         first->set_next(last);
     }
 
+    // Rule of five
+
     // copy constructor + copy assignment (delete) - snake list can only have one owner
-    SnakeList(const SnakeList &other) = delete;
-    SnakeList &operator=(const SnakeList &other) = delete;
+    SnakeLinkedList(const SnakeLinkedList &other) = delete;
+    SnakeLinkedList &operator=(const SnakeLinkedList &other) = delete;
 
     // move constructor: alloc is initialized from other.list_alloc
-    SnakeList(SnakeList &&other) noexcept : list_alloc(other.list_alloc), first(other.first), last(other.last), count(other.count)
+    SnakeLinkedList(SnakeLinkedList &&other) noexcept : list_alloc(other.list_alloc), first(other.first), last(other.last), count(other.count)
     {
         other.first = nullptr;
         other.last = nullptr;
@@ -102,7 +104,7 @@ public:
     }
 
     // move assignment: both lists keep their allocator
-    SnakeList &operator=(SnakeList &&other)
+    SnakeLinkedList &operator=(SnakeLinkedList &&other)
     {
         if (this == &other)
         {
@@ -112,13 +114,13 @@ public:
         if (list_alloc == other.list_alloc)
         {
             // if resource are equal, nodes are taken over
-            SnakeList tmp(std::move(other)); // tmp now owns nodes of other
-            swap(tmp);                       // tmp now owns previous nodes of this
+            SnakeLinkedList tmp(std::move(other)); // tmp now owns nodes of other
+            swap(tmp);                             // tmp now owns previous nodes of this
         }
         else
         {
             // if the allocators are not equal the node pointers cannot be taken over, points are copied in new nodes
-            SnakeList tmp(list_alloc);
+            SnakeLinkedList tmp(list_alloc);
             // generic lambda (a const Point& parameter would work as well)
             auto push = [&tmp](const auto &point)
             { tmp.push_back(point); };
@@ -130,7 +132,7 @@ public:
     }
 
     // deleter
-    ~SnakeList()
+    ~SnakeLinkedList()
     {
         clear();
     }
@@ -155,7 +157,7 @@ public:
         return first->get_next() == last;
     }
 
-    void swap(SnakeList &other) noexcept
+    void swap(SnakeLinkedList &other) noexcept
     {
         std::swap(first, other.first);
         std::swap(last, other.last);

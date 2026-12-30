@@ -17,21 +17,21 @@ template <int W, int H, int playerCount>
 class Game
 {
 public:
-    // Key is hard coded for now, change later so that game works for different playerCounts
-    // passing by reference?
     Game(SnakeBody start_body, Draw<W, H> &draw, Scoreboard &board, int board_offset, int row, int ID)
         : snake_(std::move(start_body)), fruit_({10, 10}), draw_(draw), board_(board), board_offset_(board_offset), row_(row), current_player_id_(ID), state_(GAMESTATE::RUNNING)
     {
-        wall_sig.connect([this]
-                         { wall_collision = true; });
-        tail_sig.connect([this]
-                         { tail_collision = true; });
+        // snake saves callback methods as std::function<void()> and calls them on collision
+        snake_.set_on_wall_collision([this]
+                                     { wall_collision = true; });
+        snake_.set_on_tail_collision([this]
+                                     { tail_collision = true; });
+        // bind fruit_signal and slots, snake performs signaling on fruit collision
+        // useful, because multiple callback functions can be connected
         fruit_sig.connect([this]
-                          { fruit_collision = true; });
+                          { board_.add_point(current_player_id_); });
+        fruit_sig.connect([this]()
+                          { fruit_.set_fruit_position(snake_.get_snake_points(), W); });
     };
-
-    // Copy constructor
-    // Assignment operator
 
     void init_map()
     {
@@ -41,22 +41,12 @@ public:
 
     void update(KEYPOS m)
     {
-        // check if fruit needs to be replaced
-        if (fruit_collision)
-        {
-            // SO FAR WORKS WITH 1 GAME CLASS FOR EACH PLAYER.
-            board_.add_point(current_player_id_);
-            fruit_.set_fruit_position(snake_.get_snake_points(), W);
-            fruit_collision = 0;
-        };
-
         // move snake
         DIRECTION next_dir = m.pressed ? m.dir : DIRECTION::NO;
 
         // flushinp();
 
-        //  CHECK: tail signal doesn't work yet
-        snake_.move(next_dir, fruit_, W, H, wall_sig, tail_sig, fruit_sig); // to do: make loop terminate immediately when collision occured
+        snake_.move(next_dir, fruit_, W, H, fruit_sig);
 
         if (wall_collision || tail_collision)
         {
@@ -86,11 +76,8 @@ private:
     int board_offset_;
     int row_ = 19; // row offset initial
     int current_player_id_ = 1;
-    boost::signals2::signal<void()> wall_sig;
-    boost::signals2::signal<void()> tail_sig;
     boost::signals2::signal<void()> fruit_sig;
     bool wall_collision = false;
     bool tail_collision = false;
-    bool fruit_collision = false;
     GAMESTATE state_;
 };
