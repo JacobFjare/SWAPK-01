@@ -2,12 +2,12 @@
 set -euo pipefail
 
 read -p "Player Count: " playerCount
-read -p "Speed: " speed
+read -p "Speed (1-5): " speed
 read -p "Width: " width
 read -p "Height: " height
 
 if [[ ! $playerCount =~ ^[1-9][0-9]*$ ||
-      ! $speed =~ ^(0|[1-9][0-9]*)$ ||
+      ! $speed =~ ^[1-5]$ ||
       ! $width =~ ^(0|[1-9][0-9]*)$ ||
       ! $height =~ ^(0|[1-9][0-9]*)$ ]]; then
     echo "Invalid configuration"
@@ -40,6 +40,6 @@ done
     printf '%s\n' '};'
 } > config.hpp
 
-g++ -std=c++20 -O3 main.cpp -o program -lncursesw
+g++ -std=c++20 -O3 -pthread main.cpp -o program -lncursesw
 
 echo "Build complete."

@@ -6,6 +6,10 @@
 #include <iostream>
 #include <string>
 #include <vector>
+#include <atomic>
+#include <thread>
+#include <stop_token>
+#include <future>
 
 #include <boost/signals2.hpp>
 #include <ncurses.h>
@@ -158,8 +162,38 @@ public:
         // Initialize game clock
 
         using clock = std::chrono::steady_clock;
-        constexpr auto tick_interval = std::chrono::milliseconds(1000);
-        auto next_tick = clock::now() + tick_interval;
+
+        constexpr std::array<int, 5> intervals_ms{1000, 750, 500, 250, 125};
+
+        static_assert(
+            speed >= 1 && speed <= intervals_ms.size(),
+            "Speed must be between 1 and 5"
+        );
+
+        constexpr auto tick_interval = std::chrono::milliseconds{intervals_ms[speed - 1]};
+
+        std::atomic<bool> tick_ready{false};
+        std::promise<void> stop_clock;
+        std::future<void> shutdown = stop_clock.get_future();
+
+        std::jthread clock_thread(
+            [&tick_ready, tick_interval, shutdown = std::move(shutdown)]
+            (std::stop_token stop)
+        {
+            auto next_tick = clock::now() + tick_interval;
+
+            while (!stop.stop_requested())
+            {
+                if (shutdown.wait_until(next_tick) == std::future_status::ready)
+                {
+                    break;
+                }
+
+                tick_ready.store(true);
+
+                next_tick += tick_interval;
+            }
+        });
 
         // Run game loop
 
@@ -173,9 +207,8 @@ public:
                 handle_input<0>(key_code, pending_moves);
             }
 
-            if (clock::now() >= next_tick)
+            if (tick_ready.exchange(false))
             {
-                next_tick += tick_interval;
                 erase();
 
                 for (int i = 0; i < playerCount; ++i)
@@ -188,6 +221,9 @@ public:
             }
             napms(15);
         }
+
+        // Fullfill promise
+        stop_clock.set_value();
 
         // Restore terminal
 
