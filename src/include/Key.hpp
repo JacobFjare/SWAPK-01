@@ -13,8 +13,7 @@ enum DIRECTION
 
 struct KEYPOS
 {
-    DIRECTION dir;
-    int playerID = 0;
+    DIRECTION dir = NO;
     bool pressed = false;
 };
 
@@ -22,9 +21,10 @@ template <int Up, int Left, int Down, int Right>
 class Key
 {
 public:
-    Key() = default;
+    //This class only depends on compile time values
+    //No need to instantiate objects
+    Key() = delete;
 
-    
     static constexpr DIRECTION translate(int key_code)
     {
         if (key_code >= 'A' && key_code <= 'Z')

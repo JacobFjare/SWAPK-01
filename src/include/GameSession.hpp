@@ -44,7 +44,7 @@ class GameSession
     static_assert(
         playerCount >= 1 &&
         playerCount <= Count<ControlSchemes>::value,
-        "Player count must match available control schemes"
+        "Player count must be between 1 and the number of available control schemes"
     );
 
     template<int Index>
@@ -56,7 +56,7 @@ class GameSession
 
         if (dir != NO)
         {
-            pending_moves[Index] = KEYPOS{dir, Index + 1, true};
+            pending_moves[Index] = KEYPOS{dir, true};
             return;
         }
 
