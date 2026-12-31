@@ -40,6 +40,32 @@ struct AliveStatus
 
 class GameSession
 {
+    //Limits game to 1-4 players
+    static_assert(
+        playerCount >= 1 &&
+        playerCount <= Count<ControlSchemes>::value,
+        "Player count must match available control schemes"
+    );
+
+    template<int Index>
+    static void handle_input(int key_code, std::array<KEYPOS, playerCount>& pending_moves)
+    {
+        using Controls = typename TypeAt<Index, ControlSchemes>::type;
+
+        const DIRECTION dir = Controls::translate(key_code);
+
+        if (dir != NO)
+        {
+            pending_moves[Index] = KEYPOS{dir, Index + 1, true};
+            return;
+        }
+
+        if constexpr (Index + 1 < playerCount)
+        {
+            handle_input<Index + 1>(key_code, pending_moves);
+        }
+    }
+
 public:
     void run()
     {
@@ -127,8 +153,6 @@ public:
 
         // Initialize input handling
 
-        Key<int, 1> wasd_input;
-        Key<int, 2> arrow_input;
         std::array<KEYPOS, playerCount> pending_moves{};
 
         // Initialize game clock
@@ -146,14 +170,7 @@ public:
             // Keep the most recent input for each player until the next tick.
             while ((key_code = getch()) != ERR)
             {
-                if (KEYPOS k = wasd_input.KeySTM(key_code); k.pressed && k.playerID >= 1 && k.playerID <= playerCount)
-                {
-                    pending_moves[k.playerID - 1] = k;
-                }
-                if (KEYPOS k = arrow_input.KeySTM(key_code); k.pressed && k.playerID >= 1 && k.playerID <= playerCount)
-                {
-                    pending_moves[k.playerID - 1] = k;
-                }
+                handle_input<0>(key_code, pending_moves);
             }
 
             if (clock::now() >= next_tick)
