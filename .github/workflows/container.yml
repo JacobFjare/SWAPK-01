@@ -30,7 +30,11 @@ jobs:
           docker build \
             --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
             --tag snake:ci .
-
+      - name: Run compile-time tests
+        run: |
+          docker run --rm snake:ci \
+            g++ -std=c++20 -Wall -Wextra -pedantic \
+            -fsyntax-only test_key.cpp test_typelist.cpp
       - name: Compile Snake with sample settings
         run: |
           printf '%s\n' 1 4 20 20 Player |
