@@ -73,7 +73,11 @@ public:
         // custom resource that is passed to the snake body implementations to log memory (de)allocation
         std::ofstream log_stream("logs/logFile.txt");
         StatsResource stats(log_stream);
-
+       
+        
+       /* This shows how to use a predefined monotonic PMR memory pool and pushing back elements
+        This may be appropiate for the snake's implementation in future use. This is purely for illustrative purposes.
+       */
        char arr[64*1024]; //64KB
 
        std::pmr::monotonic_buffer_resource arr_mem{arr, sizeof(arr), std::pmr::null_memory_resource()};
