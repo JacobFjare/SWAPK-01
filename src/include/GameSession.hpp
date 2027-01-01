@@ -103,7 +103,20 @@ public:
         // custom resource that is passed to the snake body implementations to log memory (de)allocation
         std::ofstream log_stream("logs/logFile.txt");
         StatsResource stats(log_stream);
+       
+        
+       /* This shows how to use a predefined monotonic PMR memory pool and pushing back elements
+        This may be appropiate for the snake's implementation in future use. This is purely for illustrative purposes.
+       */
+       char arr[64*1024]; //64KB
 
+       std::pmr::monotonic_buffer_resource arr_mem{arr, sizeof(arr), std::pmr::null_memory_resource()};
+       std::pmr::unsynchronized_pool_resource pool{&arr_mem};
+       std::pmr::vector<Point> pooled_mock(&pool);
+       pooled_mock.push_back(Point{3,5});
+       pooled_mock.push_back(Point{4,5});
+       pooled_mock.push_back(Point{5,5});
+       
         // Construct game instances
 
         using GameType = Game<width, height, playerCount>;
@@ -131,8 +144,11 @@ public:
         }
 
         // Connect game signals
-
-        boost::signals2::signal<bool(), AliveStatus> game_alive;
+        // A word on namespace. Previously used boost::signals2::signal now demonstrates namespace to shorten/simply the declaration.
+        // Doing this vs using "using" it removes doubt that its a global signal because the "::" prefix is still used
+        //boost::signals2::signal<bool(), AliveStatus> game_alive;
+        namespace sig = boost::signals2;
+        sig::signal<bool(), AliveStatus> game_alive;
 
         for (auto &game : games)
         {
