@@ -172,18 +172,24 @@ public:
 
         constexpr auto tick_interval = std::chrono::milliseconds{intervals_ms[speed - 1]};
 
+        // Local variables are destroyed in reverse construction order.
+        // Declare tick_ready before clock_thread to ensure it remains
+        // alive until the worker has finished and been joined.
         std::atomic<bool> tick_ready{false};
         std::promise<void> stop_clock;
         std::future<void> shutdown = stop_clock.get_future();
 
+        // jthread automatically joins, RAII
         std::jthread clock_thread(
             [&tick_ready, tick_interval, shutdown = std::move(shutdown)]
             (std::stop_token stop)
         {
             auto next_tick = clock::now() + tick_interval;
 
+            // The destructor of jthread does request_stop()
             while (!stop.stop_requested())
             {
+                // Can wake early and break if game is terminated
                 if (shutdown.wait_until(next_tick) == std::future_status::ready)
                 {
                     break;
@@ -207,6 +213,7 @@ public:
                 handle_input<0>(key_code, pending_moves);
             }
 
+            // Exchange gets value in tick_ready and replaces it with false
             if (tick_ready.exchange(false))
             {
                 erase();
@@ -222,7 +229,7 @@ public:
             napms(15);
         }
 
-        // Fullfill promise
+        // Wake the clock thread and signal game termination.
         stop_clock.set_value();
 
         // Restore terminal

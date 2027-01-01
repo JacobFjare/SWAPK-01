@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-read -p "Player Count: " playerCount
+read -p "Player Count (1-4): " playerCount
 read -p "Speed (1-5): " speed
-read -p "Width: " width
-read -p "Height: " height
+read -p "Width (14 recommended): " width
+read -p "Height (14 recommended): " height
 
 if [[ ! $playerCount =~ ^[1-9][0-9]*$ ||
       ! $speed =~ ^[1-5]$ ||
