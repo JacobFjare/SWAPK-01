@@ -1,18 +1,33 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-read -p "Player Count: " playerCount
-read -p "Speed: " speed
-read -p "Width: " width
-read -p "Height: " height
+read_number() {
+    local -n result=$1
+    local prompt=$2
+    local min=$3
+    local max=$4
 
-if [[ ! $playerCount =~ ^[1-9][0-9]*$ ||
-      ! $speed =~ ^(0|[1-9][0-9]*)$ ||
-      ! $width =~ ^(0|[1-9][0-9]*)$ ||
-      ! $height =~ ^(0|[1-9][0-9]*)$ ]]; then
-    echo "Invalid configuration"
-    exit 1
-fi
+    while true; do
+        read -r -p "$prompt: " result || exit 1
+
+        if [[ $result =~ ^[1-9][0-9]*$ ]] &&
+           (( result >= min && result <= max )); then
+            return 0
+        fi
+
+        echo "Invalid input. Enter a number between $min and $max." >&2
+
+        # Exit on invalid non-interactive input, e.g. GitHub Actions
+        if [[ ! -t 0 ]]; then
+            exit 1
+        fi
+    done
+}
+
+read_number playerCount "Player Count (1-4)" 1 4
+read_number speed "Speed (1-5)" 1 5
+read_number width "Width (14 recommended)" 12 100
+read_number height "Height (14 recommended)" 12 100
 
 names=()
 for ((i = 1; i <= playerCount; i++)); do
@@ -40,6 +55,6 @@ done
     printf '%s\n' '};'
 } > config.hpp
 
-g++ -std=c++20 -O3 main.cpp -o program -lncursesw
+g++ -std=c++20 -O3 -pthread main.cpp -o program -lncursesw
 
 echo "Build complete."

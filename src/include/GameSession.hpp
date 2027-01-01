@@ -6,6 +6,10 @@
 #include <iostream>
 #include <string>
 #include <vector>
+#include <atomic>
+#include <thread>
+#include <stop_token>
+#include <future>
 
 #include <boost/signals2.hpp>
 #include <ncurses.h>
@@ -40,6 +44,32 @@ struct AliveStatus
 
 class GameSession
 {
+    //Limits game to 1-4 players
+    static_assert(
+        playerCount >= 1 &&
+        playerCount <= Count<ControlSchemes>::value,
+        "Player count must be between 1 and the number of available control schemes"
+    );
+
+    template<int Index>
+    static void handle_input(int key_code, std::array<KEYPOS, playerCount>& pending_moves)
+    {
+        using Controls = typename TypeAt<Index, ControlSchemes>::type;
+
+        const DIRECTION dir = Controls::translate(key_code);
+
+        if (dir != NO)
+        {
+            pending_moves[Index] = KEYPOS{dir, true};
+            return;
+        }
+
+        if constexpr (Index + 1 < playerCount)
+        {
+            handle_input<Index + 1>(key_code, pending_moves);
+        }
+    }
+
 public:
     void run()
     {
@@ -143,15 +173,49 @@ public:
 
         // Initialize input handling
 
-        Key<int, 1> wasd_input;
-        Key<int, 2> arrow_input;
         std::array<KEYPOS, playerCount> pending_moves{};
 
         // Initialize game clock
 
         using clock = std::chrono::steady_clock;
-        constexpr auto tick_interval = std::chrono::milliseconds(1000);
-        auto next_tick = clock::now() + tick_interval;
+
+        constexpr std::array<int, 5> intervals_ms{1000, 750, 500, 250, 125};
+
+        static_assert(
+            speed >= 1 && speed <= intervals_ms.size(),
+            "Speed must be between 1 and 5"
+        );
+
+        constexpr auto tick_interval = std::chrono::milliseconds{intervals_ms[speed - 1]};
+
+        // Local variables are destroyed in reverse construction order.
+        // Declare tick_ready before clock_thread to ensure it remains
+        // alive until the worker has finished and been joined.
+        std::atomic<bool> tick_ready{false};
+        std::promise<void> stop_clock;
+        std::future<void> shutdown = stop_clock.get_future();
+
+        // jthread automatically joins, RAII
+        std::jthread clock_thread(
+            [&tick_ready, tick_interval, shutdown = std::move(shutdown)]
+            (std::stop_token stop)
+        {
+            auto next_tick = clock::now() + tick_interval;
+
+            // The destructor of jthread does request_stop()
+            while (!stop.stop_requested())
+            {
+                // Can wake early and break if game is terminated
+                if (shutdown.wait_until(next_tick) == std::future_status::ready)
+                {
+                    break;
+                }
+
+                tick_ready.store(true);
+
+                next_tick += tick_interval;
+            }
+        });
 
         // Run game loop
 
@@ -162,19 +226,12 @@ public:
             // Keep the most recent input for each player until the next tick.
             while ((key_code = getch()) != ERR)
             {
-                if (KEYPOS k = wasd_input.KeySTM(key_code); k.pressed && k.playerID >= 1 && k.playerID <= playerCount)
-                {
-                    pending_moves[k.playerID - 1] = k;
-                }
-                if (KEYPOS k = arrow_input.KeySTM(key_code); k.pressed && k.playerID >= 1 && k.playerID <= playerCount)
-                {
-                    pending_moves[k.playerID - 1] = k;
-                }
+                handle_input<0>(key_code, pending_moves);
             }
 
-            if (clock::now() >= next_tick)
+            // Exchange gets value in tick_ready and replaces it with false
+            if (tick_ready.exchange(false))
             {
-                next_tick += tick_interval;
                 erase();
 
                 for (int i = 0; i < playerCount; ++i)
@@ -187,6 +244,9 @@ public:
             }
             napms(15);
         }
+
+        // Wake the clock thread and signal game termination.
+        stop_clock.set_value();
 
         // Restore terminal
 

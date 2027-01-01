@@ -1,7 +1,6 @@
 #pragma once
-#include <boost/assert.hpp>
-#include <concepts>
 #include <ncurses.h> //linux stdin
+#include "TypeList.hpp"
 
 enum DIRECTION
 {
@@ -11,115 +10,51 @@ enum DIRECTION
     LEFT,
     RIGHT
 };
-enum PLAYERBASE
-{
-    NONE = 0,
-    PlayerONE,
-    PlayerTWO,
-    PlayerTHREE,
-    PlayerFour
-};
 
 struct KEYPOS
 {
-    DIRECTION dir;
-    int playerID = 0;
+    DIRECTION dir = NO;
     bool pressed = false;
 };
-//constants to determine which input for the player
-constexpr int WASD = 1;
-constexpr int ARROW_KEYS = 2;
-template <std::integral NumberOfPlayer, NumberOfPlayer Count>
+
+template <int Up, int Left, int Down, int Right>
 class Key
 {
-    // metaprogramming check for 1 minimum player and whole number
-    static_assert(Count >= 1, "Atleast 1 player must be present");
-
-private:
-    static constexpr NumberOfPlayer Count_ = Count;
-
 public:
-    Key() = default;
+    //This class only depends on compile time values
+    //No need to instantiate objects
+    Key() = delete;
 
-    
-    KEYPOS KeySTM(int ch) const
+    static constexpr DIRECTION translate(int key_code)
     {
-        KEYPOS pos{NO,NONE,false};
-        pos.playerID = NONE; // initial default. gets overridden if needed
-        if constexpr(Count_ == WASD)         // constxpr 
-            {
+        if (key_code >= 'A' && key_code <= 'Z')
+        {
+            key_code += 'a' - 'A';
+        }
                 
-        switch (ch)
+        switch (key_code)
         {
-            
-            case 'w':
-            case 'W':
-                pos.dir = UP;
-                pos.playerID = PlayerONE;
-                pos.pressed = true;
-                break;
-            case 'a':
-            case 'A':
-                pos.dir = LEFT;
-                pos.playerID = PlayerONE;
-                pos.pressed = true;
-                break;
-            case 's':
-            case 'S':
-                pos.dir = DOWN;
-                pos.playerID = PlayerONE;
-                pos.pressed = true;
-                break;
-            case 'd':
-            case 'D':
-                pos.dir = RIGHT;
-                pos.playerID = PlayerONE;
-                pos.pressed = true;
-                break;
+            case Up:
+                return UP;
+
+            case Left:
+                return LEFT;
+
+            case Down:
+                return DOWN;
+
+            case Right:
+                return RIGHT;
+
             default:
-                pos.pressed = false;
-                pos.dir = NO;
-            }
+                return NO;
         }
-
-        // metaprogramming for multiplayer
-        if constexpr (Count_ == ARROW_KEYS)
-        {
-            pos.pressed = true;
-            // arrow keys implementation
-            switch (ch)
-            {
-            case KEY_UP:
-                pos.dir = UP;
-                pos.playerID = PlayerTWO;
-                pos.pressed = true;
-                break;
-            case KEY_LEFT:
-                pos.dir = LEFT;
-                pos.playerID = PlayerTWO;
-                pos.pressed = true;
-                break;
-            case KEY_DOWN:
-                pos.dir = DOWN;
-                pos.playerID = PlayerTWO;
-                pos.pressed = true;
-                break;
-            case KEY_RIGHT:
-                pos.dir = RIGHT;
-                pos.playerID = PlayerTWO;
-                pos.pressed = true;
-                break;
-             default:
-                pos.pressed = false;
-                pos.dir = NO;
-            
-            }
-             
-        }
-
-        // extend the player base if needed
-       
-        // returning an update position and player id if needed
-        return pos;
     }
 };
+
+using WASD      = Key<'w', 'a', 's', 'd'>;
+using ArrowKeys = Key<KEY_UP, KEY_LEFT, KEY_DOWN, KEY_RIGHT>;
+using TFGH      = Key<'t', 'f', 'g', 'h'>;
+using IJKL      = Key<'i', 'j', 'k', 'l'>;
+
+using ControlSchemes = TypeList<WASD, ArrowKeys, TFGH, IJKL>;
