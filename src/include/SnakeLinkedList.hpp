@@ -232,8 +232,7 @@ public:
         --count;
     }
 
-    // The following methods are very similar for SnakeList and SnakeVector as the iterators cannot be used
-    // with std::visit (requires same return type for all variants)
+    // Could also be implemented in Snake (std::visit + generic lambda)
     bool contains_point(const Point &fruit_point)
     {
         return std::any_of(begin(), end(), [fruit_point](const Point &p)
